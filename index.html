@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b4e">
+<title>REDMAS GAME — Simulation entrepreneuriale</title>
+<style>
+:root{--navy:#102b4e;--orange:#f58220;--sky:#8bd4f2;--cream:#f5f1e8;--ink:#172536;--green:#2d8a57}
+*{box-sizing:border-box}body{margin:0;background:#0c1d32;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--navy);border-bottom:3px solid var(--orange);gap:10px}
+.brand{font-weight:900;letter-spacing:1px;font-size:20px}.brand span{color:var(--orange)}.sub{font-size:11px;color:#c8d7e8}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#203f61;border:1px solid #42617f;border-radius:20px;padding:6px 10px;font-size:12px}
+main{max-width:1050px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.gamebox,.panel{background:#f4f1e9;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #0004}
+.gamehead{padding:10px 14px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}.gamehead strong{color:var(--navy)}
+canvas{display:block;width:100%;height:auto;background:#87b96b;image-rendering:pixelated;touch-action:none}
+.hint{padding:9px 13px;font-size:12px;background:#fff;color:#526171}
+.panel{padding:14px}.panel h2{font-size:16px;color:var(--navy);margin:0 0 8px}.panel p{font-size:13px;line-height:1.45;color:#526171;margin:6px 0 12px}
+button{border:0;border-radius:9px;background:var(--orange);color:#fff;font-weight:750;padding:10px 12px;cursor:pointer}
+button.secondary{background:var(--navy)}button.light{background:#e6edf4;color:var(--navy)}button:disabled{opacity:.45}
+.actions{display:grid;gap:8px}.mission{background:#fff;border:1px solid #dce3e8;padding:10px;border-radius:10px;margin:8px 0;font-size:12px}.mission b{display:block;color:var(--navy);margin-bottom:3px}
+.progress{height:7px;background:#dfe5e9;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--green);width:0}
+#message{min-height:42px;background:#fff;border-radius:9px;padding:9px;font-size:12px;color:#31465b;margin-top:10px}
+.mobile-controls{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:5px;justify-content:center;margin:10px auto 0}
+.mobile-controls button{padding:0;font-size:18px;background:var(--navy)}.mobile-controls .up{grid-column:2}.mobile-controls .left{grid-column:1;grid-row:2}.mobile-controls .down{grid-column:2;grid-row:2}.mobile-controls .right{grid-column:3;grid-row:2}
+footer{text-align:center;color:#9eb0c4;font-size:11px;padding:10px}
+.modal{position:fixed;inset:0;background:#061426c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{max-width:390px;width:100%;background:#fff;color:var(--ink);border-radius:15px;padding:18px}.dialog h2{margin:0 0 8px;color:var(--navy)}.dialog p{font-size:13px;line-height:1.5;color:#526171}.dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}.panel{order:2}.mobile-controls{display:grid}.stats{gap:4px}.pill{font-size:10px;padding:5px 7px}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">REDMAS <span>GAME</span></div><div class="sub">La simulation entrepreneuriale</div></div>
+ <div class="stats"><div class="pill">🪙 Capital : <b id="money">500</b> R$</div><div class="pill">⭐ XP : <b id="xp">0</b></div><div class="pill">Niveau : <b id="level">1</b></div></div>
+</header>
+<main>
+<section class="gamebox">
+ <div class="gamehead"><strong>🏘️ Ville entrepreneuriale</strong><span id="playername">Entrepreneur débutant</span></div>
+ <canvas id="world" width="720" height="480" aria-label="Carte du jeu REDMAS GAME"></canvas>
+ <div class="hint">Déplace-toi avec les flèches ou ZQSD. Sur téléphone, utilise les boutons. Approche-toi d'un bâtiment puis appuie sur INTERAGIR.</div>
+ <div class="mobile-controls">
+  <button class="up" data-move="up">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="down">▼</button><button class="right" data-move="right">▶</button>
+ </div>
+</section>
+<aside class="panel">
+ <h2>Ton entreprise</h2>
+ <p id="intro">Bienvenue ! Explore la ville et commence par le marché pour acheter des matières premières.</p>
+ <div class="actions">
+  <button id="interact">INTERAGIR</button>
+  <button class="secondary" id="missionBtn">Voir les missions</button>
+  <button class="light" id="leaderBtn">Classement local (démo)</button>
+  <button class="light" id="saveBtn">Sauvegarder</button>
+  <button class="light" id="resetBtn">Recommencer</button>
+ </div>
+ <div id="message" role="status">Objectif : visite le marché, puis l'atelier.</div>
+ <div class="mission"><b>Mission principale</b><span id="missionText">Acheter 2 matières premières au marché.</span><div class="progress"><span id="missionProgress"></span></div></div>
+ <p><b>Commandes :</b> flèches / ZQSD, ou commandes tactiles. Les R$ sont une monnaie fictive du jeu, sans valeur réelle.</p>
+</aside>
+</main>
+<footer>REDMAS GAME — Prototype jouable V1 · Les points et R$ sont uniquement virtuels.</footer>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle">Lieu</h2><p id="modalText"></p><div class="row" id="modalActions"></div></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const state={x:95,y:390,money:500,xp:0,level:1,materials:0,products:0,sold:0,visited:{},name:'Entrepreneur débutant'};
+const buildings=[
+ {id:'home',name:'Maison',x:45,y:45,w:125,h:90,color:'#d9a66d',emoji:'🏠',desc:'Ton point de départ.'},
+ {id:'market',name:'Marché',x:285,y:45,w:145,h:95,color:'#e9a13d',emoji:'🛒',desc:'Achète des matières premières.'},
+ {id:'workshop',name:'Atelier',x:535,y:45,w:135,h:95,color:'#8aa8c4',emoji:'🧵',desc:'Transforme les matières premières en produits.'},
+ {id:'shop',name:'Boutique',x:535,y:315,w:135,h:95,color:'#e7d77c',emoji:'🏪',desc:'Vends tes produits aux clients.'},
+ {id:'bank',name:'Banque',x:285,y:315,w:145,h:95,color:'#78b9a0',emoji:'🏦',desc:'Consulte ton capital et tes résultats.'},
+ {id:'redmas',name:'Bureau REDMAS',x:45,y:315,w:145,h:95,color:'#f58220',emoji:'🏢',desc:'Découvre les missions entrepreneuriales.'}
+];
+const roads=[{x:0,y:205,w:720,h:65},{x:205,y:0,w:55,h:480},{x:465,y:0,w:55,h:480}];
+function draw(){
+ ctx.clearRect(0,0,720,480);ctx.fillStyle='#86b66b';ctx.fillRect(0,0,720,480);
+ // grass details
+ for(let i=0;i<95;i++){let x=(i*83+19)%720,y=(i*47+23)%480;ctx.fillStyle=i%2?'#79aa61':'#92c276';ctx.fillRect(x,y,3,3)}
+ roads.forEach(r=>{ctx.fillStyle='#c9c2ad';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#eee5cf';ctx.setLineDash([12,12]);ctx.lineWidth=3;ctx.beginPath();if(r.w>r.h){ctx.moveTo(r.x,r.y+r.h/2);ctx.lineTo(r.x+r.w,r.y+r.h/2)}else{ctx.moveTo(r.x+r.w/2,r.y);ctx.lineTo(r.x+r.w/2,r.y+r.h)}ctx.stroke();ctx.setLineDash([])});
+ buildings.forEach(b=>{ctx.fillStyle='#0002';ctx.fillRect(b.x+5,b.y+7,b.w,b.h);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#fff';ctx.fillRect(b.x+8,b.y+8,b.w-16,22);ctx.fillStyle='#17324d';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(b.name,b.x+b.w/2,b.y+24);ctx.font='28px system-ui';ctx.fillText(b.emoji,b.x+b.w/2,b.y+65);ctx.fillStyle='#5b4b3b';ctx.fillRect(b.x+b.w/2-10,b.y+b.h-22,20,22)});
+ // player shadow and character
+ ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(state.x,state.y+12,13,6,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f2c49b';ctx.beginPath();ctx.arc(state.x,state.y-7,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#102b4e';ctx.fillRect(state.x-9,state.y+2,18,18);ctx.fillStyle='#f58220';ctx.fillRect(state.x-9,state.y+2,18,5);ctx.fillStyle='#172536';ctx.fillRect(state.x-6,state.y+19,5,7);ctx.fillRect(state.x+2,state.y+19,5,7);
+ ctx.fillStyle='#fff';ctx.strokeStyle='#102b4e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(state.x-42,state.y-40,84,19,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102b4e';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('TOI',state.x,state.y-27);
+}
+function updateUI(){$('money').textContent=state.money;$('xp').textContent=state.xp;$('level').textContent=state.level;$('playername').textContent=state.name;$('missionText').textContent=state.sold?`Bravo ! ${state.sold} vente(s) réalisée(s). Continue à développer ton activité.`:state.products?`Va à la boutique pour vendre ton produit. Produits disponibles : ${state.products}.`:`Acheter 2 matières premières au marché. (${state.materials}/2)`;$('missionProgress').style.width=Math.min(100,state.sold?100:state.materials/2*50)+'%'}
+function say(t){$('message').textContent=t}
+function addXP(n){state.xp+=n;let l=1+Math.floor(state.xp/100);if(l>state.level){state.level=l;state.name=l>=5?'Grand entrepreneur':l>=4?'Chef d’entreprise':l>=3?'Entrepreneur confirmé':l>=2?'Petit commerçant':'Entrepreneur débutant';say('🎉 Félicitations ! Tu as atteint le niveau '+l+'.')}updateUI()}
+function nearest(){let found=null,dist=1e9;buildings.forEach(b=>{let d=Math.hypot(state.x-(b.x+b.w/2),state.y-(b.y+b.h/2));if(d<dist){dist=d;found=b}});return dist<95?found:null}
+function modal(title,txt,actions){$('modalTitle').textContent=title;$('modalText').textContent=txt;let box=$('modalActions');box.innerHTML='';actions.forEach(a=>{let btn=document.createElement('button');btn.textContent=a.label;btn.className=a.secondary?'secondary':'';btn.onclick=()=>{a.run();$('modal').classList.remove('show')};box.appendChild(btn)});$('modal').classList.add('show')}
+function interact(){let b=nearest();if(!b){say('Approche-toi d’un bâtiment pour interagir.');return}state.visited[b.id]=true;
+ if(b.id==='market'){modal('🛒 Marché','Une matière première coûte 100 R$ virtuels. Tu peux en acheter pour fabriquer.',[{label:'Acheter 1 · 100 R$',run:()=>{if(state.money<100){say('Capital insuffisant.');return}state.money-=100;state.materials++;addXP(10);say('Matière première achetée. Va à l’atelier.')}},{label:'Acheter 2 · 200 R$',run:()=>{if(state.money<200){say('Capital insuffisant.');return}state.money-=200;state.materials+=2;addXP(15);say('Deux matières premières achetées. Va à l’atelier.')}},{label:'Fermer',secondary:true,run:()=>{}}]);}
+ else if(b.id==='workshop'){modal('🧵 Atelier','Chaque produit demande 2 matières premières. La fabrication rapporte de l’expérience.',[{label:'Fabriquer 1 produit',run:()=>{if(state.materials<2){say('Il te faut 2 matières premières. Retourne au marché.');return}state.materials-=2;state.products++;addXP(25);say('Produit fabriqué ! Va à la boutique pour le vendre.')}},{label:'Fermer',secondary:true,run:()=>{}}]);}
+ else if(b.id==='shop'){modal('🏪 Boutique','Vends tes produits pour développer ton capital.',[{label:'Vendre 1 produit · +180 R$',run:()=>{if(state.products<1){say('Tu n’as aucun produit à vendre. Va à l’atelier.');return}state.products--;state.sold++;state.money+=180;addXP(35);say('Vente réussie : +180 R$ virtuels.')}},{label:'Fermer',secondary:true,run:()=>{}}]);}
+ else if(b.id==='bank'){modal('🏦 Banque','Capital virtuel disponible : '+state.money+' R$. Les opérations financières réelles ne sont pas disponibles dans ce prototype.',[{label:'Consulter mon bilan',run:()=>say(`Bilan : ${state.money} R$ · ${state.materials} matières · ${state.products} produits · ${state.sold} ventes.`)},{label:'Fermer',secondary:true,run:()=>{}}]);}
+ else if(b.id==='redmas'){modal('🏢 Bureau REDMAS','Ici, tu découvriras des missions de formation et de gestion entrepreneuriale.',[{label:'Mission : apprendre à gérer',run:()=>{addXP(10);say('Mission découverte : apprendre à gérer ses ressources. +10 XP.')}},{label:'Fermer',secondary:true,run:()=>{}}]);}
+ else {modal('🏠 Maison','Bienvenue chez toi. Prépare-toi à développer ton activité.',[{label:'Fermer',secondary:true,run:()=>say('Explore la ville pour commencer.') }]);}
+ updateUI()}
+function move(dx,dy){let nx=Math.max(16,Math.min(704,state.x+dx)),ny=Math.max(35,Math.min(450,state.y+dy));state.x=nx;state.y=ny;draw()}
+const keys={ArrowUp:[0,-5],z:[0,-5],Z:[0,-5],ArrowDown:[0,5],s:[0,5],S:[0,5],ArrowLeft:[-5,0],q:[-5,0],Q:[-5,0],a:[-5,0],a:[-5,0],ArrowRight:[5,0],d:[5,0],D:[5,0]};
+window.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();interact();return}if(keys[e.key]){e.preventDefault();move(...keys[e.key])}});
+document.querySelectorAll('[data-move]').forEach(btn=>{let v=btn.dataset.move,delta={up:[0,-12],down:[0,12],left:[-12,0],right:[12,0]}[v];btn.addEventListener('click',()=>move(...delta));btn.addEventListener('touchstart',e=>{e.preventDefault();move(...delta)},{passive:false})});
+$('interact').onclick=interact;$('missionBtn').onclick=()=>modal('🎯 Missions','1. Acheter 2 matières premières. 2. Fabriquer un produit. 3. Vendre le produit. 4. Développer ton entreprise.',[{label:'Compris',run:()=>{}}]);
+$('leaderBtn').onclick=()=>{let score=state.xp+state.sold*20;modal('🏆 Classement local — démonstration',`Ton score local : ${score} points. Le classement en ligne sera activé dans une prochaine version avec Firebase.`,[{label:'Fermer',run:()=>{}}])};
+function save(){localStorage.setItem('redmasGameSave',JSON.stringify(state));say('Progression sauvegardée sur cet appareil.')}
+$('saveBtn').onclick=save;
+$('resetBtn').onclick=()=>modal('Recommencer ?','Cette action effacera ta progression locale.',[{label:'Oui, recommencer',run:()=>{Object.assign(state,{x:95,y:390,money:500,xp:0,level:1,materials:0,products:0,sold:0,visited:{},name:'Entrepreneur débutant'});save();updateUI();draw();say('Nouvelle partie commencée.')}},{label:'Annuler',secondary:true,run:()=>{}}]);
+try{let old=JSON.parse(localStorage.getItem('redmasGameSave'));if(old&&typeof old.money==='number')Object.assign(state,old)}catch(e){}
+updateUI();draw();
+})();
+</script>
+</body>
+</html>
