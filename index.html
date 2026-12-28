@@ -8,6 +8,7 @@
 #pad{width:138px;height:138px;position:relative;pointer-events:auto}.base{position:absolute;inset:0;border-radius:50%;background:#102b50a8;border:2px solid #ffffff66}#stick{position:absolute;width:56px;height:56px;left:41px;top:41px;border-radius:50%;background:linear-gradient(#ffb13d,#e87900);border:2px solid white}
 #run{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid #fff9;background:linear-gradient(#f8a52d,#d66c00);color:white;font-weight:bold}
 #hint{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffc9;white-space:nowrap}
+#pad:after{content:'GAUCHE  ·  DROITE';position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:white;white-space:nowrap;text-shadow:0 1px 3px #000}
 #loading{position:fixed;inset:0;background:#101923;color:white;display:grid;place-items:center;text-align:center;z-index:9}#loading b{font-size:25px;color:#ffad32;letter-spacing:3px}
 </style></head><body>
 <div id="game"></div><div id="hud"><div class="brand"><b>REDMAS</b><small>GAME 3D · PROTOTYPE 01</small></div><div id="status">Préparation de la ville…</div></div>
@@ -29,11 +30,43 @@ for(let z=-100;z<=100;z+=12)block(.22,.025,5,0,.1,z,0xe9d58a);
 const colors=[0xd7c1a0,0xc8d0d2,0xe0b78b,0xb7c6b0,0xd5d0c4,0xc9a9a0];let seed=8;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
 for(let side of [-1,1])for(let z=-82;z<=82;z+=24){let x=side*(25+rnd()*10),w=10+rnd()*5,d=13+rnd()*5,h=8+rnd()*15,c=colors[Math.floor(rnd()*colors.length)];block(w,h,d,x,h/2,z,c);block(w+.3,.35,d+.3,x,h+.15,z,0x55504a);let fz=z<0?z+d/2+.05:z-d/2-.05;for(let k=0;k<3;k++)block(1.2,1.4,.08,x-w/2+2+k*(w-4)/2,2.4,fz,0x527789);block(1.5,2.4,.1,x,1.2,fz+(z<0?.06:-.06),0x594332);block(Math.min(w-1,6),.7,.15,x,4,fz,0xf28c00)}
 for(let i=0;i<28;i++){let x=(rnd()>.5?1:-1)*(17+rnd()*8),z=-95+rnd()*190;let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2,7),material(0x60432d));t.position.set(x,1,z);scene.add(t);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),material(0x3f7444));crown.position.set(x,2.8,z);scene.add(crown)}
-// Personnage provisoire : corps, tête, bras et jambes
-const player=new THREE.Group();scene.add(player);function part(g,c,x,y,z){let m=new THREE.Mesh(g,material(c));m.position.set(x,y,z);m.castShadow=true;player.add(m);return m}
-part(new THREE.CapsuleGeometry(.42,.65,5,8),0xf28c00,0,1.55,0);part(new THREE.SphereGeometry(.29,12,10),0x7a4b31,0,2.35,0);part(new THREE.SphereGeometry(.3,12,8),0x17130f,0,2.48,-.04);
-const ll=part(new THREE.CapsuleGeometry(.16,.55,4,7),0x172c48,-.2,.62,0),rl=part(new THREE.CapsuleGeometry(.16,.55,4,7),0x172c48,.2,.62,0),la=part(new THREE.CapsuleGeometry(.12,.55,4,7),0x7a4b31,-.52,1.55,0),ra=part(new THREE.CapsuleGeometry(.12,.55,4,7),0x7a4b31,.52,1.55,0);
-part(new THREE.BoxGeometry(.28,.14,.48),0x222222,-.2,.12,.08);part(new THREE.BoxGeometry(.28,.14,.48),0x222222,.2,.12,.08);player.position.set(0,0,5);
+// Personnage amélioré : proportions plus humaines, visage, vêtements et membres articulés
+const player=new THREE.Group();scene.add(player);
+const skinMat=material(0x8b573c), shirtMat=material(0xf28c00), pantsMat=material(0x172c48), shoeMat=material(0x20252b), hairMat=material(0x17120f), whiteMat=material(0xf4eee2), darkMat=material(0x241b18);
+function meshPart(parent,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const torso=new THREE.Group();torso.position.y=1.48;player.add(torso);
+meshPart(torso,new THREE.CapsuleGeometry(.37,.62,6,10),shirtMat,0,0,0);
+meshPart(torso,new THREE.BoxGeometry(.48,.12,.12),material(0xe47a00),0,-.22,.31); // détail de veste
+// Cou et tête
+meshPart(player,new THREE.CylinderGeometry(.12,.14,.2,10),skinMat,0,2.05,0);
+const head=new THREE.Group();head.position.set(0,2.32,0);player.add(head);
+meshPart(head,new THREE.SphereGeometry(.285,18,14),skinMat,0,0,0);
+meshPart(head,new THREE.SphereGeometry(.292,18,10,0,Math.PI*2,0,Math.PI*.42),hairMat,0,.105,-.018);
+meshPart(head,new THREE.BoxGeometry(.12,.055,.035),hairMat,0,.23,.12);
+for(const ex of [-.095,.095]){
+  meshPart(head,new THREE.SphereGeometry(.028,8,8),whiteMat,ex,.025,.253);
+  meshPart(head,new THREE.SphereGeometry(.014,8,8),darkMat,ex,.025,.276);
+}
+meshPart(head,new THREE.BoxGeometry(.07,.018,.025),darkMat,0,-.075,.265);
+// Bras articulés
+function limbPivot(x,y,materialColor,len){
+ const pivot=new THREE.Group();pivot.position.set(x,y,0);player.add(pivot);
+ meshPart(pivot,new THREE.CapsuleGeometry(.105,len/2,5,8),materialColor,0,-len/2,0);
+ return pivot;
+}
+const leftArm=limbPivot(-.48,1.82,skinMat,.62), rightArm=limbPivot(.48,1.82,skinMat,.62);
+meshPart(torso,new THREE.BoxGeometry(.13,.48,.14),material(0xffa52b),-.24,-.02,.02);
+meshPart(torso,new THREE.BoxGeometry(.13,.48,.14),material(0xffa52b),.24,-.02,.02);
+// Jambes articulées avec chaussures
+function legPivot(x){
+ const pivot=new THREE.Group();pivot.position.set(x,.88,0);player.add(pivot);
+ meshPart(pivot,new THREE.CapsuleGeometry(.145,.58,5,8),pantsMat,0,-.34,0);
+ meshPart(pivot,new THREE.BoxGeometry(.29,.16,.48),shoeMat,0,-.72,.11);
+ meshPart(pivot,new THREE.BoxGeometry(.29,.035,.32),material(0x777777),0,-.79,.13);
+ return pivot;
+}
+const ll=legPivot(-.19),rl=legPivot(.19);
+player.position.set(0,0,5);
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0},drag=false,yaw=0,running=false;const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');
 function joyMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}joy={x:dx/max,y:dy/max};stick.style.transform=`translate(${dx}px,${dy}px)`}
@@ -41,9 +74,11 @@ pad.addEventListener('pointerdown',e=>{drag=true;pad.setPointerCapture(e.pointer
 const run=document.querySelector('#run');run.addEventListener('pointerdown',e=>{e.preventDefault();running=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>run.addEventListener(ev,()=>running=false));
 let mouse=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse=true;lastX=e.clientX}});addEventListener('pointerup',()=>mouse=false);addEventListener('pointermove',e=>{if(mouse){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
 const clock=new THREE.Clock();let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
-let f=(keys.w||keys.arrowup?1:0)+(keys.s||keys.arrowdown?-1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+joy.x,moving=Math.abs(f)+Math.abs(s)>.08,speed=(running||keys.shift?8:4.4);
+let f=(keys.w||keys.arrowup?1:0)+(keys.s||keys.arrowdown?-1:0)-joy.y;
+let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+let moving=Math.abs(f)+Math.abs(s)>.08,speed=(running||keys.shift?8:4.4);
 let fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=fw.multiplyScalar(f).add(rt.multiplyScalar(s));if(move.length()>1)move.normalize();
-if(moving){player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);t+=dt*(running?13:8);ll.rotation.x=Math.sin(t)*.55;rl.rotation.x=-Math.sin(t)*.55;la.rotation.x=-Math.sin(t)*.4;ra.rotation.x=Math.sin(t)*.4}
+if(moving){player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);t+=dt*(running?13:8);ll.rotation.x=Math.sin(t)*.58;rl.rotation.x=-Math.sin(t)*.58;leftArm.rotation.x=-Math.sin(t)*.42;rightArm.rotation.x=Math.sin(t)*.42}else{ll.rotation.x*=.82;rl.rotation.x*=.82;leftArm.rotation.x*=.82;rightArm.rotation.x*=.82}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
 let desired=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,5.2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.7,player.position.z);
 document.querySelector('#status').textContent=moving?'Déplacement dans la ville REDMAS':'Bienvenue dans la ville REDMAS';renderer.render(scene,camera)}
