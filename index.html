@@ -1,220 +1,52 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101b35">
-<title>REDMAS GAME — Arcade Edition</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>REDMAS GAME 3D</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700;800;900&display=swap');
-:root{--navy:#101b35;--blue:#1d3157;--orange:#ff8a1f;--cream:#f7f1df;--ink:#18233a;--green:#54b86a}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#263d65,#0a1225 70%);color:#fff;font-family:Inter,Arial,sans-serif}
-header{padding:12px 16px;background:#101b35;border-bottom:4px solid var(--orange);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 5px 0 #080e1c}
-.logo{font-family:'Press Start 2P',monospace;font-size:17px;line-height:1.6;color:#fff;text-shadow:3px 3px #000}.logo span{color:var(--orange)}
-.tag{font-size:10px;color:#b9c8df;letter-spacing:1.5px;text-transform:uppercase}
-.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{background:#263b61;border:2px solid #536b91;padding:8px 10px;font-family:'Press Start 2P',monospace;font-size:9px;box-shadow:3px 3px #080e1c}
-main{max-width:1200px;margin:auto;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
-.stage,.panel{border:3px solid #536b91;background:#172744;box-shadow:6px 6px 0 #070d1a}
-.stagebar{background:#263b61;padding:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:3px solid #0b1428;font-family:'Press Start 2P',monospace;font-size:9px}
-#rank{color:#ffd27a;text-align:right}
-.canvas-wrap{background:#527d49;padding:7px}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;border:3px solid #0b1428}
-.hint{background:#172744;color:#c8d5e8;padding:10px 12px;font-size:11px;line-height:1.6}
-.panel{padding:14px;color:#eaf0fa}.panel h2{font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.8;color:#ffd27a;margin:0 0 9px}
-.panel p{font-size:12px;line-height:1.5;color:#c1cde0}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{border:2px solid #ffd09a;border-radius:3px;padding:11px 8px;background:var(--orange);color:#24182a;font-weight:900;font-size:10px;cursor:pointer;box-shadow:3px 3px 0 #080e1c;text-transform:uppercase}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #080e1c}
-button.blue{background:#4c79bd;color:white;border-color:#a9caff}button.pale{background:#dce7f5;color:#172744;border-color:white}button.danger{background:#9f3f45;color:white;border-color:#e9a2a5}
-.card{background:#263b61;border:2px solid #536b91;padding:10px;margin-top:10px;font-size:11px;box-shadow:3px 3px 0 #0b1428}
-.card b{color:#ffd27a}.card p{margin:6px 0;color:#e0e8f5}
-.controls{display:none;grid-template-columns:repeat(3,48px);gap:7px;justify-content:center;padding:12px;background:#101b35}
-.controls button{height:44px;padding:0;background:#304b77;color:white;border-color:#829dc4;font-size:18px;touch-action:none}
-.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-.modal{display:none;position:fixed;inset:0;background:#050b18df;z-index:5;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
-.dialog{width:min(480px,100%);max-height:86vh;overflow:auto;background:#172744;color:white;border:3px solid var(--orange);box-shadow:7px 7px 0 #000;border-radius:3px;padding:18px}
-.dialog h2{font-family:'Press Start 2P',monospace;color:#ffd27a;font-size:13px;line-height:1.8;margin:0 0 10px}.dialog p{font-size:12px;color:#d2deef;line-height:1.6}
-.options{display:grid;gap:9px;margin-top:13px}.option{display:flex;justify-content:space-between;align-items:center;gap:9px;background:#263b61;border:1px solid #536b91;padding:10px;font-size:11px}.option span{line-height:1.5}.option button{white-space:nowrap}
-.close{margin-top:13px;background:#dce7f5;color:#172744;width:100%;border-color:white}
-footer{text-align:center;color:#9eafc9;font-size:10px;padding:14px;letter-spacing:1px}
-@media(max-width:780px){main{grid-template-columns:1fr;padding:9px}.controls{display:grid}.panel{order:2}.logo{font-size:13px}.stats{width:100%}.stat{font-size:8px}}
-</style>
-</head>
-<body>
-<header>
- <div><div class="logo">REDMAS <span>GAME</span></div><div class="tag">Arcade edition · Deviens entrepreneur</div></div>
- <div class="stats"><div class="stat">🪙 <b id="cash">500</b> R$</div><div class="stat">⭐ <b id="xp">0</b> XP</div><div class="stat">🏅 LVL <b id="level">1</b></div></div>
-</header>
-<main>
-<section class="stage">
- <div class="stagebar"><b>🌍 REDMAS CITY</b><span id="rank">DÉBUTANT</span></div>
- <div class="canvas-wrap"><canvas id="world" width="900" height="600" aria-label="Carte du jeu REDMAS"></canvas></div>
- <div class="hint">🎮 Déplacement : flèches ou ZQSD · Action : ESPACE / ENTRÉE · Fermer modale : ÉCHAP · Mobile : boutons directionnels ci-dessous.</div>
- <div class="controls"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
-</section>
-<aside class="panel">
- <h2>PLAYER STATUS</h2><p id="businessLine">Aucun métier choisi. Va au bureau REDMAS pour commencer ta carrière.</p>
- <div class="actions"><button id="interact">Action</button><button class="blue" id="jobs">Commandes</button><button class="pale" id="business">Métier</button><button class="pale" id="save">Sauver</button><button class="danger" id="reset" style="grid-column:1/-1">Nouvelle partie</button></div>
- <div class="card"><b>🎯 MISSION</b><p id="goal">Trouve le bureau REDMAS et choisis un métier.</p><div style="height:8px;background:#101b35;border:1px solid #536b91"><div id="progress" style="height:100%;width:0;background:#54b86a"></div></div></div>
- <div class="card"><b>🎒 INVENTAIRE</b><p id="inventory">Matières : 0 · Produits : 0</p></div>
- <div class="card" id="notice">Bienvenue dans REDMAS CITY !</div>
- <p style="font-size:10px">Simulation de gestion : R$ et XP sont fictifs. Aucun paiement ni gain réel.</p>
-</aside>
-</main>
-<footer>REDMAS GAME · 2D PIXEL ARCADE · PROTOTYPE LOCAL</footer>
-<div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle"></h2><p id="modalBody"></p><div class="options" id="options"></div><button class="close" id="close">Fermer</button></div></div>
-<script>
-(()=>{
-const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=false;
-const defaultState=()=>({x:130,y:410,money:500,xp:0,level:1,job:null,equipment:[],materials:0,products:0,orders:0,completed:0,revenue:0});
-const S=defaultState();
-const jobs={
- couture:{name:'Couture',emoji:'🧵',equipment:'Machine à coudre',cost:220,material:'Tissu',buy:45,sell:125,need:1,desc:'Fabrique des vêtements et réponds aux commandes.'},
- moulin:{name:'Transformation alimentaire',emoji:'⚙️',equipment:'Moulin à condiments',cost:260,material:'Matières premières',buy:55,sell:145,need:2,desc:'Transforme les matières premières en produits alimentaires.'},
- commerce:{name:'Commerce',emoji:'🏪',equipment:'Étal de commerce',cost:180,material:'Marchandises',buy:70,sell:125,need:1,desc:'Achète des marchandises et revends-les avec une marge.'},
- transport:{name:'Transport',emoji:'🛵',equipment:'Moto de livraison',cost:350,material:'Carburant',buy:35,sell:115,need:1,desc:'Effectue des livraisons pour les commerces.'}
-};
-const places=[
-{id:'home',name:'MAISON',emoji:'🏠',x:45,y:48,w:155,h:112,color:'#bd8956'},
-{id:'market',name:'MARCHÉ',emoji:'🛒',x:372,y:48,w:155,h:112,color:'#d79a3e'},
-{id:'workshop',name:'ATELIER',emoji:'🛠️',x:700,y:48,w:155,h:112,color:'#7899b8'},
-{id:'redmas',name:'BUREAU REDMAS',emoji:'🏢',x:45,y:430,w:170,h:115,color:'#e77a24'},
-{id:'bank',name:'BANQUE',emoji:'🏦',x:372,y:430,w:155,h:115,color:'#65a78a'},
-{id:'shop',name:'CLIENTS / VENTES',emoji:'🤝',x:700,y:430,w:155,h:115,color:'#c9b75b'}
-];
-let customers=[{x:325,y:286,t:0},{x:580,y:330,t:1},{x:820,y:280,t:2}],floats=[],walkTimer=0,frame=0;
-const trees=[[285,90],[615,100],[290,505],[620,510],[25,285],[875,285],[330,300],[570,300],[240,190],[660,190],[240,380],[660,380]];
-const pressed=new Set();
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
-function text(t,x,y,size=12,color='#fff',align='center'){ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillStyle='#101b35';ctx.fillText(t,x+2,y+2);ctx.fillStyle=color;ctx.fillText(t,x,y)}
-function tree(x,y){rect(x-4,y+7,9,16,'#65442f');rect(x-15,y-8,30,25,'#28643d');rect(x-10,y-16,20,13,'#3f8a4e');rect(x-5,y-12,7,5,'#72b95b')}
-function person(x,y,color='#172744',scale=1,isPlayer=false){
- const bob=isPlayer&&walkTimer>0?Math.sin(frame*.8)*2:0;y+=bob;
- rect(x-10*scale,y+13*scale,21*scale,5*scale,'#0005');
- rect(x-7*scale,y-15*scale,14*scale,13*scale,'#f0bd91');
- rect(x-9*scale,y-3*scale,18*scale,18*scale,color);
- rect(x-8*scale,y+15*scale,6*scale,10*scale,'#27344b');rect(x+2*scale,y+15*scale,6*scale,10*scale,'#27344b');
- rect(x-5*scale,y-10*scale,2*scale,2*scale,'#172744');rect(x+3*scale,y-10*scale,2*scale,2*scale,'#172744');
- if(isPlayer){rect(x-9*scale,y-18*scale,18*scale,4*scale,'#ff8a1f');}
-}
-function nearest(){let best=null,dist=1e9;places.forEach(p=>{let d=Math.hypot(S.x-(p.x+p.w/2),S.y-(p.y+p.h/2));if(d<dist){dist=d;best=p}});return dist<135?best:null}
-function drawBuilding(p,near){
- if(near&&near.id===p.id){ctx.strokeStyle='#ffe16b';ctx.lineWidth=5;ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10)}
- rect(p.x+7,p.y+9,p.w,p.h,'#0005');rect(p.x,p.y,p.w,p.h,p.color);
- rect(p.x+7,p.y+7,p.w-14,27,'#f5e9c9');text(p.name,p.x+p.w/2,p.y+25,11,'#18233a');
- rect(p.x+16,p.y+47,27,23,'#b8d8df');rect(p.x+p.w-43,p.y+47,27,23,'#b8d8df');
- rect(p.x+p.w/2-13,p.y+p.h-32,26,32,'#67432f');
- text(p.emoji,p.x+p.w/2,p.y+91,27);
-}
-function draw(){
- frame++;
- if(walkTimer>0)walkTimer--;
- rect(0,0,900,600,'#76ad63');
- // pixel grass pattern
- for(let i=0;i<260;i++){let x=(i*137+19)%900,y=(i*71+23)%600;rect(x,y,4,3,i%3?'#6ca45c':'#8abd70')}
- // streets and sidewalks
- rect(0,250,900,105,'#b9b19e');rect(250,0,80,600,'#b9b19e');rect(570,0,80,600,'#b9b19e');
- rect(0,258,900,5,'#e8dfc9');rect(0,342,900,5,'#e8dfc9');rect(258,0,5,600,'#e8dfc9');rect(318,0,5,600,'#e8dfc9');rect(578,0,5,600,'#e8dfc9');rect(638,0,5,600,'#e8dfc9');
- ctx.strokeStyle='#f7e9c9';ctx.lineWidth=3;ctx.setLineDash([18,17]);ctx.beginPath();ctx.moveTo(0,303);ctx.lineTo(900,303);ctx.moveTo(290,0);ctx.lineTo(290,600);ctx.moveTo(610,0);ctx.lineTo(610,600);ctx.stroke();ctx.setLineDash([]);
- trees.forEach(t=>tree(...t));
- const near=nearest();places.forEach(p=>drawBuilding(p,near));
- customers.forEach((p,i)=>{p.t+=.018;person(p.x+Math.sin(p.t)*8,p.y+Math.cos(p.t)*5,['#a34448','#397a9c','#4d8558'][i],.85)});
- person(S.x,S.y,'#203e70',1.15,true);
- if(near){rect(S.x-48,S.y-48,96,17,'#101b35');text('ESPACE : ACTION',S.x,S.y-36,9,'#ffe08a')}
- floats=floats.filter(f=>{f.y-=.6;f.life--;ctx.globalAlpha=Math.max(0,f.life/65);text(f.text,f.x,f.y,14,f.color);ctx.globalAlpha=1;return f.life>0});
-}
-function rank(){return ['Débutant','Petit commerçant','Entrepreneur confirmé','Chef d’entreprise','Grand entrepreneur'][Math.min(4,S.level-1)]}
-function marginLabel(j){return `Coût/unité : ${j.buy*j.need} R$ · Marge : +${j.sell-j.buy*j.need} R$`}
-function ui(){
- $('cash').textContent=S.money;$('xp').textContent=S.xp;$('level').textContent=S.level;$('rank').textContent=rank().toUpperCase();
- $('businessLine').textContent=S.job?`${jobs[S.job].emoji} ${jobs[S.job].name} · ${S.equipment.includes(S.job)?'Équipement acquis':'Équipement à acheter'} · ${marginLabel(jobs[S.job])}`:'Aucun métier choisi. Va au bureau REDMAS.';
- $('inventory').textContent=`Matières : ${S.materials} · Produits : ${S.products} · Commandes terminées : ${S.completed}`;
- $('goal').textContent=!S.job?'Choisir un métier au bureau REDMAS.':!S.equipment.includes(S.job)?'Acheter ton équipement professionnel.':S.completed===0?'Fabriquer un produit puis le livrer à un client.':`Commandes terminées : ${S.completed} · CA cumulé : ${S.revenue} R$.`;
- $('progress').style.width=(!S.job?0:!S.equipment.includes(S.job)?25:S.completed?100:55)+'%';
-}
-function say(t){$('notice').textContent=t}
-function spawnFloat(x,y,t,c='#fff'){floats.push({x,y,text:t,color:c,life:65})}
-function addXP(n){S.xp+=n;let l=1+Math.floor(S.xp/100);if(l>S.level){S.level=l;say('🎉 Nouveau niveau : '+rank());spawnFloat(S.x,S.y-55,'LEVEL '+l+' !','#ffe16b')}ui()}
-function openModal(title,body,items){$('modalTitle').textContent=title;$('modalBody').textContent=body;let box=$('options');box.innerHTML='';items.forEach(it=>{let row=document.createElement('div'),label=document.createElement('span'),btn=document.createElement('button');row.className='option';label.textContent=it.label;btn.textContent=it.button||'Choisir';btn.disabled=!!it.disabled;btn.onclick=()=>{it.run();$('modal').classList.remove('open');ui()};row.append(label,btn);box.append(row)});$('modal').classList.add('open')}
-function chooseJob(){openModal('CHOISIS TON MÉTIER','Choisis une activité pour ton entreprise. Chaque métier possède son propre équipement.',Object.entries(jobs).map(([id,j])=>({label:`${j.emoji} ${j.name} — ${j.desc} (${marginLabel(j)})`,button:S.job===id?'Choisi':'Choisir',disabled:S.job===id,run:()=>{S.job=id;S.equipment=S.equipment.filter(x=>x!==id);say('Métier choisi : '+j.name+'. Achète ton équipement à l’atelier.');addXP(10)}})))}
-function equipment(){if(!S.job)return say('Choisis d’abord un métier.');let j=jobs[S.job];if(S.equipment.includes(S.job))return say('Tu possèdes déjà : '+j.equipment+'.');openModal('ÉQUIPEMENT PRO','Équipement : '+j.equipment+'. Prix : '+j.cost+' R$ virtuels.',[{label:'Acheter '+j.equipment,button:j.cost+' R$',run:()=>{if(S.money<j.cost)return say('Capital insuffisant.');S.money-=j.cost;S.equipment.push(S.job);spawnFloat(S.x,S.y-35,'-'+j.cost+' R$','#ffaaa0');addXP(20);say('Équipement acquis ! Va maintenant à la zone de travail.')}}])}
-function interact(){
- let p=nearest();if(!p){say('Rapproche-toi d’un bâtiment pour effectuer une action.');return}
- if(p.id==='redmas'){openModal('BUREAU REDMAS','Bienvenue entrepreneur ! Choisis ton domaine et développe ton activité.',[{label:'Choisir ou changer de métier',button:'Ouvrir',run:chooseJob},{label:'Conseil : planifier ses dépenses',button:'+10 XP',run:()=>{addXP(10);say('Conseil appris : planifie tes achats avant de dépenser.')}}]);}
- else if(p.id==='market'){if(!S.job)return say('Choisis d’abord un métier au bureau REDMAS.');let j=jobs[S.job];openModal('MARCHÉ','Tu achètes : '+j.material+'. Prix : '+j.buy+' R$ par unité.',[{label:'Acheter 1 '+j.material,button:j.buy+' R$',run:()=>{if(S.money<j.buy)return say('Capital insuffisant.');S.money-=j.buy;S.materials++;spawnFloat(S.x,S.y-35,'-'+j.buy+' R$','#ffaaa0');say('Achat effectué.');addXP(5)}},{label:'Acheter 3 unités',button:j.buy*3+' R$',run:()=>{if(S.money<j.buy*3)return say('Capital insuffisant.');S.money-=j.buy*3;S.materials+=3;spawnFloat(S.x,S.y-35,'-'+j.buy*3+' R$','#ffaaa0');say('Trois unités ajoutées au stock.');addXP(8)}}]);}
- else if(p.id==='workshop'){if(!S.job)return say('Choisis d’abord un métier.');let j=jobs[S.job];if(!S.equipment.includes(S.job))return say('Achète d’abord : '+j.equipment+'.');openModal('ATELIER DE PRODUCTION','Chaque produit demande '+j.need+' unité(s) de matière première.',[{label:'Fabriquer 1 produit',button:'Produire',run:()=>{if(S.materials<j.need)return say('Stock insuffisant : il faut '+j.need+' unité(s).');S.materials-=j.need;S.products++;spawnFloat(S.x,S.y-35,'+1 PRODUIT','#9ee8f2');addXP(20);say('Production terminée !')}},{label:'Voir mon équipement',button:'Inventaire',run:()=>say('Équipement : '+j.equipment+'.')}])}
- else if(p.id==='shop'){if(!S.job)return say('Choisis d’abord un métier.');let j=jobs[S.job];openModal('CLIENTS & VENTES','Les clients achètent tes produits à '+j.sell+' R$ par unité.',[{label:'Vendre 1 produit',button:'+'+j.sell+' R$',run:()=>{if(S.products<1)return say('Tu n’as aucun produit prêt à vendre.');S.products--;S.money+=j.sell;S.revenue+=j.sell;S.completed++;S.orders++;spawnFloat(S.x,S.y-35,'+'+j.sell+' R$','#9cf0a9');addXP(30);say('Commande livrée ! Recette virtuelle : +'+j.sell+' R$.')}},{label:'Voir les commandes',button:'Consulter',run:()=>say('Commandes terminées : '+S.completed+' · CA : '+S.revenue+' R$.')}])}
- else if(p.id==='bank')openModal('BANQUE','Bilan de ton activité. Les montants sont fictifs.',[{label:'Consulter le bilan',button:'Afficher',run:()=>say(`Capital ${S.money} R$ · CA ${S.revenue} R$ · XP ${S.xp} · Commandes ${S.completed}`)}]);
- else openModal('MAISON','Ton espace personnel. Prêt à reprendre ton activité ?', [{label:'Retourner travailler',button:'Continuer',run:()=>say('Bonne réussite dans REDMAS CITY !')}]);
-}
-$('interact').onclick=interact;
-$('business').onclick=()=>{if(!S.job)return chooseJob();let j=jobs[S.job];openModal('MON MÉTIER : '+j.name,j.desc+' '+marginLabel(j),[{label:'Acheter / voir mon équipement',button:'Ouvrir',run:equipment},{label:'Changer de métier',button:'Choisir',run:chooseJob}])};
-$('jobs').onclick=()=>openModal('MES COMMANDES',S.job?`Métier : ${jobs[S.job].name}. Commandes terminées : ${S.completed}. Produits : ${S.products}. CA : ${S.revenue} R$.`:'Aucun métier sélectionné.',[{label:'Voir mon équipement',button:'Ouvrir',run:()=>S.job?equipment():chooseJob()}]);
-$('save').onclick=()=>{localStorage.setItem('redmasGameArcade',JSON.stringify(S));say('Progression sauvegardée sur cet appareil.')};
-$('reset').onclick=()=>openModal('NOUVELLE PARTIE ?','Cette action effacera la sauvegarde locale et remettra ton capital à 500 R$.',[{label:'Confirmer la réinitialisation',button:'Recommencer',run:()=>{Object.assign(S,defaultState());localStorage.removeItem('redmasGameArcade');say('Nouvelle partie démarrée !')}}]);
-$('close').onclick=()=>$('modal').classList.remove('open');
-$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('open')});
-
-function canStand(x,y){
- if(x<18||x>882||y<22||y>578)return false;
- const hitBuilding=places.some(p=>x>p.x-12&&x<p.x+p.w+12&&y>p.y-8&&y<p.y+p.h+24);
- if(hitBuilding)return false;
- return !trees.some(([tx,ty])=>Math.hypot(x-tx,y-ty)<22);
-}
-function move(dx,dy){
- const nx=S.x+dx,ny=S.y+dy;
- if(canStand(nx,S.y))S.x=nx;
- if(canStand(S.x,ny))S.y=ny;
- walkTimer=8;
-}
-function stepMove(){
- if($('modal').classList.contains('open'))return;
- let dx=0,dy=0;
- if(pressed.has('arrowup')||pressed.has('z'))dy-=1;
- if(pressed.has('arrowdown')||pressed.has('s'))dy+=1;
- if(pressed.has('arrowleft')||pressed.has('q')||pressed.has('a'))dx-=1;
- if(pressed.has('arrowright')||pressed.has('d'))dx+=1;
- if(!dx&&!dy)return;
- const len=Math.hypot(dx,dy),speed=3.6;
- move((dx/len)*speed,(dy/len)*speed);
-}
-addEventListener('keydown',e=>{
- if(e.key==='Escape'){$('modal').classList.remove('open');return}
- if($('modal').classList.contains('open'))return;
- if(e.key===' '||e.key==='Enter'){e.preventDefault();interact();return}
- const k=e.key.toLowerCase();
- if(['arrowup','arrowdown','arrowleft','arrowright','z','q','s','d','a'].includes(k)){
-  e.preventDefault();
-  pressed.add(k);
- }
-});
-addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));
-addEventListener('blur',()=>pressed.clear());
-
-const dirMap={up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright'};
-document.querySelectorAll('[data-dir]').forEach(b=>{
- const key=dirMap[b.dataset.dir];
- b.addEventListener('pointerdown',e=>{e.preventDefault();pressed.add(key)});
- b.addEventListener('pointerup',()=>pressed.delete(key));
- b.addEventListener('pointerleave',()=>pressed.delete(key));
- b.addEventListener('pointercancel',()=>pressed.delete(key));
-});
-
-try{
- let old=JSON.parse(localStorage.getItem('redmasGameArcade')||localStorage.getItem('redmasGameV4')||localStorage.getItem('redmasGameV3'));
- if(old&&Number.isFinite(old.money)){
-  const safeEquipment=Array.isArray(old.equipment)?old.equipment.filter(id=>!!jobs[id]):[];
-  const safeJob=old.job&&jobs[old.job]?old.job:null;
-  Object.assign(S,old,{equipment:safeEquipment,job:safeJob});
-  if(!canStand(S.x,S.y)){S.x=130;S.y=410}
- }
-}catch(e){}
-ui();
-function loop(){stepMove();draw();requestAnimationFrame(loop)}
-loop();
-})();
-</script>
-</body>
-</html>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc8df;font-family:Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;color:white;pointer-events:none}.brand{background:#102b50e8;border-left:5px solid #f28c00;padding:10px 14px;border-radius:8px}.brand b{display:block;font-size:20px;letter-spacing:2px}.brand small{color:#ffd08a;font-size:10px;letter-spacing:1px}#status{margin-top:7px;background:#071522cf;padding:8px;border-radius:6px;font-size:12px}
+#help{position:fixed;right:12px;top:12px;background:#071522cf;color:white;padding:10px;border-radius:8px;font-size:11px;line-height:1.5;max-width:165px}
+#controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;z-index:4;pointer-events:none}
+#pad{width:138px;height:138px;position:relative;pointer-events:auto}.base{position:absolute;inset:0;border-radius:50%;background:#102b50a8;border:2px solid #ffffff66}#stick{position:absolute;width:56px;height:56px;left:41px;top:41px;border-radius:50%;background:linear-gradient(#ffb13d,#e87900);border:2px solid white}
+#run{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid #fff9;background:linear-gradient(#f8a52d,#d66c00);color:white;font-weight:bold}
+#hint{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffc9;white-space:nowrap}
+#loading{position:fixed;inset:0;background:#101923;color:white;display:grid;place-items:center;text-align:center;z-index:9}#loading b{font-size:25px;color:#ffad32;letter-spacing:3px}
+</style></head><body>
+<div id="game"></div><div id="hud"><div class="brand"><b>REDMAS</b><small>GAME 3D · PROTOTYPE 01</small></div><div id="status">Préparation de la ville…</div></div>
+<div id="help">ORDINATEUR<br>WASD / flèches : bouger<br>Souris : tourner la caméra<br><br>ANDROID<br>Joystick : bouger<br>Bouton : courir</div>
+<div id="controls"><div id="pad"><div class="base"></div><div id="stick"></div></div><button id="run">COURIR</button></div><div id="hint">Démo — monnaie et univers fictifs</div>
+<div id="loading"><div><b>REDMAS GAME 3D</b><p>Construction de la première ville…</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc8df);scene.fog=new THREE.Fog(0x9fc8df,75,220);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f6ff,0x526044,2));const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+function block(w,h,d,x,y,z,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),material(0x637b58));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+block(22,.08,220,0,.04,0,0x343b42);block(220,.08,18,0,.05,0,0x343b42);
+block(3,.18,220,-12.5,.09,0,0xb8b4a8);block(3,.18,220,12.5,.09,0,0xb8b4a8);
+for(let z=-100;z<=100;z+=12)block(.22,.025,5,0,.1,z,0xe9d58a);
+const colors=[0xd7c1a0,0xc8d0d2,0xe0b78b,0xb7c6b0,0xd5d0c4,0xc9a9a0];let seed=8;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+for(let side of [-1,1])for(let z=-82;z<=82;z+=24){let x=side*(25+rnd()*10),w=10+rnd()*5,d=13+rnd()*5,h=8+rnd()*15,c=colors[Math.floor(rnd()*colors.length)];block(w,h,d,x,h/2,z,c);block(w+.3,.35,d+.3,x,h+.15,z,0x55504a);let fz=z<0?z+d/2+.05:z-d/2-.05;for(let k=0;k<3;k++)block(1.2,1.4,.08,x-w/2+2+k*(w-4)/2,2.4,fz,0x527789);block(1.5,2.4,.1,x,1.2,fz+(z<0?.06:-.06),0x594332);block(Math.min(w-1,6),.7,.15,x,4,fz,0xf28c00)}
+for(let i=0;i<28;i++){let x=(rnd()>.5?1:-1)*(17+rnd()*8),z=-95+rnd()*190;let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2,7),material(0x60432d));t.position.set(x,1,z);scene.add(t);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),material(0x3f7444));crown.position.set(x,2.8,z);scene.add(crown)}
+// Personnage provisoire : corps, tête, bras et jambes
+const player=new THREE.Group();scene.add(player);function part(g,c,x,y,z){let m=new THREE.Mesh(g,material(c));m.position.set(x,y,z);m.castShadow=true;player.add(m);return m}
+part(new THREE.CapsuleGeometry(.42,.65,5,8),0xf28c00,0,1.55,0);part(new THREE.SphereGeometry(.29,12,10),0x7a4b31,0,2.35,0);part(new THREE.SphereGeometry(.3,12,8),0x17130f,0,2.48,-.04);
+const ll=part(new THREE.CapsuleGeometry(.16,.55,4,7),0x172c48,-.2,.62,0),rl=part(new THREE.CapsuleGeometry(.16,.55,4,7),0x172c48,.2,.62,0),la=part(new THREE.CapsuleGeometry(.12,.55,4,7),0x7a4b31,-.52,1.55,0),ra=part(new THREE.CapsuleGeometry(.12,.55,4,7),0x7a4b31,.52,1.55,0);
+part(new THREE.BoxGeometry(.28,.14,.48),0x222222,-.2,.12,.08);part(new THREE.BoxGeometry(.28,.14,.48),0x222222,.2,.12,.08);player.position.set(0,0,5);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},drag=false,yaw=0,running=false;const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');
+function joyMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}joy={x:dx/max,y:dy/max};stick.style.transform=`translate(${dx}px,${dy}px)`}
+pad.addEventListener('pointerdown',e=>{drag=true;pad.setPointerCapture(e.pointerId);joyMove(e)});pad.addEventListener('pointermove',e=>{if(drag)joyMove(e)});function end(){drag=false;joy={x:0,y:0};stick.style.transform='translate(0,0)'}pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+const run=document.querySelector('#run');run.addEventListener('pointerdown',e=>{e.preventDefault();running=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>run.addEventListener(ev,()=>running=false));
+let mouse=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouse=true;lastX=e.clientX}});addEventListener('pointerup',()=>mouse=false);addEventListener('pointermove',e=>{if(mouse){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+const clock=new THREE.Clock();let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+let f=(keys.w||keys.arrowup?1:0)+(keys.s||keys.arrowdown?-1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0)+joy.x,moving=Math.abs(f)+Math.abs(s)>.08,speed=(running||keys.shift?8:4.4);
+let fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=fw.multiplyScalar(f).add(rt.multiplyScalar(s));if(move.length()>1)move.normalize();
+if(moving){player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(move.x,move.z);t+=dt*(running?13:8);ll.rotation.x=Math.sin(t)*.55;rl.rotation.x=-Math.sin(t)*.55;la.rotation.x=-Math.sin(t)*.4;ra.rotation.x=Math.sin(t)*.4}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
+let desired=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,5.2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.7,player.position.z);
+document.querySelector('#status').textContent=moving?'Déplacement dans la ville REDMAS':'Bienvenue dans la ville REDMAS';renderer.render(scene,camera)}
+camera.position.set(0,6,13);animate();document.querySelector('#loading').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
