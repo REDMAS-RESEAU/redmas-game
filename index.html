@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b4e"><title>REDMAS GAME V3</title>
+<meta name="theme-color" content="#102b4e"><title>REDMAS GAME V4</title>
 <style>
 :root{--navy:#102b4e;--orange:#f58220;--cream:#f5f2e9;--ink:#172536;--green:#31845a}
 *{box-sizing:border-box}body{margin:0;background:#0b1d31;color:#fff;font-family:system-ui,Arial,sans-serif}
@@ -14,7 +14,7 @@ main{max-width:1120px;margin:auto;padding:12px;display:grid;grid-template-column
 .stagebar{background:white;padding:10px 13px;display:flex;justify-content:space-between;gap:8px;align-items:center}.stagebar b{color:var(--navy)}
 canvas{display:block;width:100%;height:auto;touch-action:none}.hint{background:#fff;color:#536477;padding:9px 12px;font-size:12px}
 .panel{padding:14px}.panel h2{margin:0 0 7px;color:var(--navy);font-size:17px}.panel p{font-size:12px;line-height:1.45;color:#536477}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}button{border:0;border-radius:9px;padding:10px 9px;background:var(--orange);color:white;font-weight:800;cursor:pointer}button.blue{background:var(--navy)}button.pale{background:#e3ebf1;color:var(--navy)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}button{border:0;border-radius:9px;padding:10px 9px;background:var(--orange);color:white;font-weight:800;cursor:pointer}button.blue{background:var(--navy)}button.pale{background:#e3ebf1;color:var(--navy)}button.danger{background:#fbe4e1;color:#9d2b22}
 .card{background:#fff;border:1px solid #dce3e8;border-radius:10px;padding:10px;margin-top:9px;font-size:12px}.card b{color:var(--navy)}.card p{margin:5px 0}
 .controls{display:none;grid-template-columns:repeat(3,48px);gap:5px;justify-content:center;padding:10px}.controls button{height:42px;padding:0;background:var(--navy);font-size:18px}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
 .modal{display:none;position:fixed;inset:0;background:#061426c9;z-index:5;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.dialog{width:min(460px,100%);max-height:85vh;overflow:auto;background:white;color:var(--ink);border-radius:15px;padding:17px}.dialog h2{color:var(--navy);font-size:19px;margin:0 0 8px}.dialog p{font-size:13px;color:#536477;line-height:1.5}.options{display:grid;gap:8px;margin-top:12px}.option{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f4f6;border-radius:9px;padding:9px;font-size:12px}.option button{white-space:nowrap}.close{margin-top:10px;background:#e3ebf1;color:var(--navy);width:100%}
@@ -22,7 +22,7 @@ footer{text-align:center;color:#9eb0c4;font-size:11px;padding:12px}
 @media(max-width:780px){main{grid-template-columns:1fr}.controls{display:grid}.panel{order:2}}
 </style></head>
 <body>
-<header><div><div class="logo">REDMAS <span>GAME</span> V3</div><div class="tag">Choisis ton métier · équipe-toi · développe ton activité</div></div>
+<header><div><div class="logo">REDMAS <span>GAME</span> V4</div><div class="tag">Choisis ton métier · équipe-toi · développe ton activité</div></div>
 <div class="stats"><div class="stat">🪙 <b id="cash">500</b> R$</div><div class="stat">⭐ <b id="xp">0</b> XP</div><div class="stat">🏅 Niveau <b id="level">1</b></div></div></header>
 <main>
 <section class="stage"><div class="stagebar"><b>🌍 Ville entrepreneuriale</b><span id="rank">Entrepreneur débutant</span></div>
@@ -30,18 +30,19 @@ footer{text-align:center;color:#9eb0c4;font-size:11px;padding:12px}
 <div class="hint">Flèches ou ZQSD pour marcher · Espace / Entrée pour interagir · Sur téléphone, utilise les flèches tactiles.</div>
 <div class="controls"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div></section>
 <aside class="panel"><h2>Mon entreprise</h2><p id="businessLine">Aucun métier choisi. Va au bureau REDMAS pour choisir ton activité.</p>
-<div class="actions"><button id="interact">INTERAGIR</button><button class="blue" id="jobs">MES COMMANDES</button><button class="pale" id="business">MON MÉTIER</button><button class="pale" id="save">SAUVEGARDER</button></div>
+<div class="actions"><button id="interact">INTERAGIR</button><button class="blue" id="jobs">MES COMMANDES</button><button class="pale" id="business">MON MÉTIER</button><button class="pale" id="save">SAUVEGARDER</button><button class="danger" id="reset" style="grid-column:1/-1">RÉINITIALISER LA PARTIE</button></div>
 <div class="card"><b>🎯 Objectif actuel</b><p id="goal">Choisir un métier au bureau REDMAS.</p><div style="height:7px;background:#e0e5e8;border-radius:8px"><div id="progress" style="height:7px;width:0;background:#31845a;border-radius:8px"></div></div></div>
 <div class="card"><b>📦 Inventaire</b><p id="inventory">Matières : 0 · Produits : 0</p></div>
 <div class="card" id="notice">Bienvenue ! Choisis ton métier pour commencer.</div>
 <p><b>Note :</b> R$ et XP sont fictifs. Aucun GCOIN, paiement ou gain réel n'est utilisé.</p></aside>
 </main>
-<footer>REDMAS GAME V3 · Simulation entrepreneuriale · Prototype local</footer>
+<footer>REDMAS GAME V4 · Simulation entrepreneuriale · Prototype local</footer>
 <div class="modal" id="modal"><div class="dialog"><h2 id="modalTitle"></h2><p id="modalBody"></p><div class="options" id="options"></div><button class="close" id="close">Fermer</button></div></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
-const S={x:110,y:490,money:500,xp:0,level:1,job:null,equipment:[],materials:0,products:0,orders:0,completed:0};
+const defaultState=()=>({x:110,y:490,money:500,xp:0,level:1,job:null,equipment:[],materials:0,products:0,orders:0,completed:0,revenue:0});
+const S=defaultState();
 const jobs={
  couture:{name:'Couture',emoji:'🧵',equipment:'Machine à coudre',cost:220,material:'Tissu',buy:45,sell:125,need:1,desc:'Fabrique des vêtements et réponds aux commandes de clients.'},
  moulin:{name:'Transformation alimentaire',emoji:'⚙️',equipment:'Moulin à condiments',cost:260,material:'Matières premières',buy:55,sell:145,need:2,desc:'Transforme des matières premières en produits alimentaires.'},
@@ -58,37 +59,58 @@ const places=[
 ];
 const trees=[[285,90],[615,100],[290,505],[620,510],[25,285],[875,285],[330,300],[570,300],[240,190],[660,190],[240,380],[660,380]];
 let customers=[{x:325,y:286,t:0},{x:580,y:330,t:1},{x:820,y:280,t:2}];
+let floats=[];
+function spawnFloat(x,y,text,color='#fff'){floats.push({x,y,text,color,life:65})}
 function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
 function drawTree(x,y){rect(x-4,y+5,8,17,'#745039');ctx.fillStyle='#286e43';ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill();ctx.fillStyle='#4d9854';ctx.beginPath();ctx.arc(x-5,y-5,8,0,7);ctx.fill()}
 function person(x,y,col='#102b4e',scale=1){ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,y+12*scale,12*scale,5*scale,0,0,7);ctx.fill();ctx.fillStyle='#efc49e';ctx.beginPath();ctx.arc(x,y-7*scale,8*scale,0,7);ctx.fill();rect(x-8*scale,y+scale,16*scale,17*scale,col);rect(x-6*scale,y+17*scale,5*scale,8*scale,'#263746');rect(x+2*scale,y+17*scale,5*scale,8*scale,'#263746')}
-function draw(){rect(0,0,900,600,'#8abd70');for(let i=0;i<165;i++)rect((i*97+23)%900,(i*53+31)%600,3,3,i%2?'#7cac64':'#98c77a');
-rect(0,255,900,95,'#c9c2ad');rect(250,0,80,600,'#c9c2ad');rect(570,0,80,600,'#c9c2ad');ctx.strokeStyle='#f7efd9';ctx.lineWidth=3;ctx.setLineDash([18,16]);ctx.beginPath();ctx.moveTo(0,302);ctx.lineTo(900,302);ctx.moveTo(290,0);ctx.lineTo(290,600);ctx.moveTo(610,0);ctx.lineTo(610,600);ctx.stroke();ctx.setLineDash([]);
-trees.forEach(t=>drawTree(...t));places.forEach(p=>{rect(p.x+7,p.y+9,p.w,p.h,'#0002');rect(p.x,p.y,p.w,p.h,p.color);rect(p.x+8,p.y+8,p.w-16,25,'white');ctx.fillStyle='#19344f';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(p.name,p.x+p.w/2,p.y+25);ctx.font='38px system-ui';ctx.fillText(p.emoji,p.x+p.w/2,p.y+77);rect(p.x+p.w/2-12,p.y+p.h-27,24,27,'#77513b');rect(p.x+17,p.y+46,23,21,'#d9eef5');rect(p.x+p.w-40,p.y+46,23,21,'#d9eef5')});
-customers.forEach((p,i)=>{p.t+=.018;person(p.x+Math.sin(p.t)*8,p.y+Math.cos(p.t)*5,['#a34448','#397a9c','#4d8558'][i],.85)});
-person(S.x,S.y,'#102b4e',1.15);ctx.fillStyle='white';ctx.strokeStyle='#102b4e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(S.x-33,S.y-42,66,19,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102b4e';ctx.font='bold 11px system-ui';ctx.fillText('TOI',S.x,S.y-29)}
-function rank(){return ['Entrepreneur débutant','Petit commerçant','Entrepreneur confirmé','Chef d’entreprise','Grand entrepreneur'][Math.min(4,S.level-1)]}
-function ui(){$('cash').textContent=S.money;$('xp').textContent=S.xp;$('level').textContent=S.level;$('rank').textContent=rank();$('businessLine').textContent=S.job?jobs[S.job].emoji+' '+jobs[S.job].name+' · '+(S.equipment.includes(S.job)?'Équipement acquis':'Équipement à acheter'):'Aucun métier choisi. Va au bureau REDMAS.';$('inventory').textContent=`Matières : ${S.materials} · Produits : ${S.products} · Commandes terminées : ${S.completed}`;$('goal').textContent=!S.job?'Choisir un métier au bureau REDMAS.':!S.equipment.includes(S.job)?'Acheter ton équipement professionnel.':S.completed===0?'Fabriquer un produit puis le livrer à un client.':`Commandes terminées : ${S.completed}. Continue à développer ton activité.`;$('progress').style.width=(!S.job?0:!S.equipment.includes(S.job)?25:S.completed?100:55)+'%'}
-function say(t){$('notice').textContent=t}
-function addXP(n){S.xp+=n;let l=1+Math.floor(S.xp/100);if(l>S.level){S.level=l;say('🎉 Nouveau niveau : '+rank())}ui()}
-function openModal(title,body,items){$('modalTitle').textContent=title;$('modalBody').textContent=body;let box=$('options');box.innerHTML='';items.forEach(it=>{let row=document.createElement('div');row.className='option';let label=document.createElement('span');label.textContent=it.label;let btn=document.createElement('button');btn.textContent=it.button||'Choisir';btn.disabled=!!it.disabled;btn.onclick=()=>{it.run();$('modal').classList.remove('open');ui()};row.append(label,btn);box.append(row)});$('modal').classList.add('open')}
 function nearest(){let best=null,dist=1e9;places.forEach(p=>{let d=Math.hypot(S.x-(p.x+p.w/2),S.y-(p.y+p.h/2));if(d<dist){dist=d;best=p}});return dist<125?best:null}
-function chooseJob(){let opts=Object.entries(jobs).map(([id,j])=>({label:j.emoji+' '+j.name+' — '+j.desc,button:S.job===id?'Sélectionné':'Choisir',disabled:S.job===id,run:()=>{S.job=id;S.equipment=S.equipment.filter(x=>x!==id);say('Métier choisi : '+j.name+'. Achète ton équipement dans la zone de travail.');addXP(10)}}));openModal('🏢 Choisir ton métier','Choisis une activité pour ton entreprise. Tu pourras changer de métier plus tard, mais chaque métier demande son propre équipement.',opts)}
+function draw(){
+rect(0,0,900,600,'#8abd70');for(let i=0;i<165;i++)rect((i*97+23)%900,(i*53+31)%600,3,3,i%2?'#7cac64':'#98c77a');
+rect(0,255,900,95,'#c9c2ad');rect(250,0,80,600,'#c9c2ad');rect(570,0,80,600,'#c9c2ad');ctx.strokeStyle='#f7efd9';ctx.lineWidth=3;ctx.setLineDash([18,16]);ctx.beginPath();ctx.moveTo(0,302);ctx.lineTo(900,302);ctx.moveTo(290,0);ctx.lineTo(290,600);ctx.moveTo(610,0);ctx.lineTo(610,600);ctx.stroke();ctx.setLineDash([]);
+trees.forEach(t=>drawTree(...t));
+const near=nearest();
+places.forEach(p=>{
+  if(near&&near.id===p.id){ctx.save();ctx.strokeStyle='#f58220';ctx.lineWidth=5;ctx.strokeRect(p.x-5,p.y-5,p.w+10,p.h+10);ctx.restore()}
+  rect(p.x+7,p.y+9,p.w,p.h,'#0002');rect(p.x,p.y,p.w,p.h,p.color);rect(p.x+8,p.y+8,p.w-16,25,'white');
+  ctx.fillStyle='#19344f';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(p.name,p.x+p.w/2,p.y+25);
+  ctx.font='38px system-ui';ctx.fillText(p.emoji,p.x+p.w/2,p.y+77);
+  rect(p.x+p.w/2-12,p.y+p.h-27,24,27,'#77513b');rect(p.x+17,p.y+46,23,21,'#d9eef5');rect(p.x+p.w-40,p.y+46,23,21,'#d9eef5')
+});
+customers.forEach((p,i)=>{p.t+=.018;person(p.x+Math.sin(p.t)*8,p.y+Math.cos(p.t)*5,['#a34448','#397a9c','#4d8558'][i],.85)});
+person(S.x,S.y,'#102b4e',1.15);ctx.fillStyle='white';ctx.strokeStyle='#102b4e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(S.x-33,S.y-42,66,19,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102b4e';ctx.font='bold 11px system-ui';ctx.fillText('TOI',S.x,S.y-29);
+floats=floats.filter(f=>{f.y-=0.6;f.life--;ctx.save();ctx.globalAlpha=Math.max(0,f.life/65);ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#102b4e';ctx.fillText(f.text,f.x+1,f.y+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);ctx.restore();return f.life>0});
+}
+function rank(){return ['Entrepreneur débutant','Petit commerçant','Entrepreneur confirmé','Chef d’entreprise','Grand entrepreneur'][Math.min(4,S.level-1)]}
+function marginLabel(j){const unitCost=j.buy*j.need;const profit=j.sell-unitCost;return `Coût/unité : ${unitCost} R$ · Marge : +${profit} R$`}
+function ui(){$('cash').textContent=S.money;$('xp').textContent=S.xp;$('level').textContent=S.level;$('rank').textContent=rank();
+  if(S.job){const j=jobs[S.job];$('businessLine').textContent=`${j.emoji} ${j.name} · ${S.equipment.includes(S.job)?'Équipement acquis':'Équipement à acheter'} · ${marginLabel(j)}`}
+  else{$('businessLine').textContent='Aucun métier choisi. Va au bureau REDMAS.'}
+  $('inventory').textContent=`Matières : ${S.materials} · Produits : ${S.products} · Commandes terminées : ${S.completed}`;
+  $('goal').textContent=!S.job?'Choisir un métier au bureau REDMAS.':!S.equipment.includes(S.job)?'Acheter ton équipement professionnel.':S.completed===0?'Fabriquer un produit puis le livrer à un client.':`Commandes terminées : ${S.completed} · CA cumulé : ${S.revenue} R$.`;
+  $('progress').style.width=(!S.job?0:!S.equipment.includes(S.job)?25:S.completed?100:55)+'%'}
+function say(t){$('notice').textContent=t}
+function addXP(n){S.xp+=n;let l=1+Math.floor(S.xp/100);if(l>S.level){S.level=l;say('🎉 Nouveau niveau : '+rank());spawnFloat(S.x,S.y-55,'NIVEAU '+l+' !','#ffd166')}ui()}
+function openModal(title,body,items){$('modalTitle').textContent=title;$('modalBody').textContent=body;let box=$('options');box.innerHTML='';items.forEach(it=>{let row=document.createElement('div');row.className='option';let label=document.createElement('span');label.textContent=it.label;let btn=document.createElement('button');btn.textContent=it.button||'Choisir';btn.disabled=!!it.disabled;btn.onclick=()=>{it.run();$('modal').classList.remove('open');ui()};row.append(label,btn);box.append(row)});$('modal').classList.add('open')}
+function chooseJob(){let opts=Object.entries(jobs).map(([id,j])=>({label:`${j.emoji} ${j.name} — ${j.desc} (${marginLabel(j)})`,button:S.job===id?'Sélectionné':'Choisir',disabled:S.job===id,run:()=>{S.job=id;S.equipment=S.equipment.filter(x=>x!==id);say('Métier choisi : '+j.name+'. Achète ton équipement dans la zone de travail.');addXP(10)}}));openModal('🏢 Choisir ton métier','Choisis une activité pour ton entreprise. Tu pourras changer de métier plus tard, mais chaque métier demande son propre équipement.',opts)}
 function interact(){let p=nearest();if(!p){say('Approche-toi d’un bâtiment pour interagir.');return}
 if(p.id==='redmas'){openModal('🏢 Bureau REDMAS','Bienvenue entrepreneur ! Choisis ton domaine d’activité et consulte tes objectifs.',[{label:'Choisir ou changer de métier',button:'Ouvrir',run:chooseJob},{label:'Conseil de gestion : planifier ses dépenses',button:'+10 XP',run:()=>{addXP(10);say('Conseil appris : planifie tes achats avant de dépenser.')}}])}
-else if(p.id==='market'){if(!S.job)return say('Choisis d’abord un métier au bureau REDMAS.');let j=jobs[S.job];openModal('🛒 Marché','Pour '+j.name+', tu achètes : '+j.material+'. Prix : '+j.buy+' R$ par unité.',[{label:'Acheter 1 '+j.material,button:j.buy+' R$',run:()=>{if(S.money<j.buy)return say('Capital insuffisant.');S.money-=j.buy;S.materials++;say('Achat effectué. Matières disponibles : '+S.materials);addXP(5)}},{label:'Acheter 3 unités',button:(j.buy*3)+' R$',run:()=>{if(S.money<j.buy*3)return say('Capital insuffisant.');S.money-=j.buy*3;S.materials+=3;say('Trois unités ajoutées à ton stock.');addXP(8)}}])}
-else if(p.id==='workshop'){if(!S.job)return say('Choisis d’abord un métier au bureau REDMAS.');let j=jobs[S.job];if(!S.equipment.includes(S.job))return say('Il te faut d’abord acheter : '+j.equipment+'.');openModal('🛠️ Zone de travail','Métier : '+j.name+'. Chaque produit demande '+j.need+' unité(s) de matière première.',[{label:'Fabriquer 1 produit',button:'Produire',run:()=>{if(S.materials<j.need)return say('Stock insuffisant : il faut '+j.need+' unité(s).');S.materials-=j.need;S.products++;addXP(20);say('Production terminée ! Tu as '+S.products+' produit(s) prêt(s).')}},{label:'Voir mon équipement',button:'Inventaire',run:()=>say('Équipement : '+j.equipment+'.')}})}
-else if(p.id==='shop'){if(!S.job)return say('Choisis d’abord un métier.');let j=jobs[S.job];openModal('🤝 Clients et ventes','Les clients achètent tes produits au prix de '+j.sell+' R$ par unité.',[{label:'Vendre 1 produit',button:'+'+j.sell+' R$',run:()=>{if(S.products<1)return say('Tu n’as aucun produit prêt à vendre.');S.products--;S.money+=j.sell;S.completed++;S.orders++;addXP(30);say('Commande livrée ! Recette : +'+j.sell+' R$ virtuels.')}},{label:'Voir les commandes',button:'Consulter',run:()=>say('Commandes terminées : '+S.completed+'. Les commandes avancées seront ajoutées dans une prochaine version.')}])}
-else if(p.id==='bank'){openModal('🏦 Banque','Bilan de ton activité. Les montants sont fictifs.',[{label:'Consulter le bilan',button:'Afficher',run:()=>say(`Capital ${S.money} R$ · XP ${S.xp} · Produits ${S.products} · Commandes ${S.completed}`)}])}
+else if(p.id==='market'){if(!S.job)return say('Choisis d’abord un métier au bureau REDMAS.');let j=jobs[S.job];openModal('🛒 Marché','Pour '+j.name+', tu achètes : '+j.material+'. Prix : '+j.buy+' R$ par unité.',[{label:'Acheter 1 '+j.material,button:j.buy+' R$',run:()=>{if(S.money<j.buy)return say('Capital insuffisant.');S.money-=j.buy;S.materials++;spawnFloat(S.x,S.y-35,'-'+j.buy+' R$','#ffb4a2');say('Achat effectué. Matières disponibles : '+S.materials);addXP(5)}},{label:'Acheter 3 unités',button:(j.buy*3)+' R$',run:()=>{if(S.money<j.buy*3)return say('Capital insuffisant.');S.money-=j.buy*3;S.materials+=3;spawnFloat(S.x,S.y-35,'-'+(j.buy*3)+' R$','#ffb4a2');say('Trois unités ajoutées à ton stock.');addXP(8)}}])}
+else if(p.id==='workshop'){if(!S.job)return say('Choisis d’abord un métier au bureau REDMAS.');let j=jobs[S.job];if(!S.equipment.includes(S.job))return say('Il te faut d’abord acheter : '+j.equipment+'.');openModal('🛠️ Zone de travail','Métier : '+j.name+'. Chaque produit demande '+j.need+' unité(s) de matière première.',[{label:'Fabriquer 1 produit',button:'Produire',run:()=>{if(S.materials<j.need)return say('Stock insuffisant : il faut '+j.need+' unité(s).');S.materials-=j.need;S.products++;spawnFloat(S.x,S.y-35,'+1 PRODUIT','#90e0ef');addXP(20);say('Production terminée ! Tu as '+S.products+' produit(s) prêt(s).')}},{label:'Voir mon équipement',button:'Inventaire',run:()=>say('Équipement : '+j.equipment+'.')}])}
+else if(p.id==='shop'){if(!S.job)return say('Choisis d’abord un métier.');let j=jobs[S.job];openModal('🤝 Clients et ventes','Les clients achètent tes produits au prix de '+j.sell+' R$ par unité.',[{label:'Vendre 1 produit',button:'+'+j.sell+' R$',run:()=>{if(S.products<1)return say('Tu n’as aucun produit prêt à vendre.');S.products--;S.money+=j.sell;S.revenue+=j.sell;S.completed++;S.orders++;spawnFloat(S.x,S.y-35,'+'+j.sell+' R$','#80ed99');addXP(30);say('Commande livrée ! Recette : +'+j.sell+' R$ virtuels.')}},{label:'Voir les commandes',button:'Consulter',run:()=>say('Commandes terminées : '+S.completed+' · CA : '+S.revenue+' R$.')}])}
+else if(p.id==='bank'){openModal('🏦 Banque','Bilan de ton activité. Les montants sont fictifs.',[{label:'Consulter le bilan',button:'Afficher',run:()=>say(`Capital ${S.money} R$ · CA ${S.revenue} R$ · XP ${S.xp} · Commandes ${S.completed}`)}])}
 else{openModal('🏠 Maison','Ton espace personnel. Repose-toi avant de reprendre ton activité.',[{label:'Retourner travailler',button:'Continuer',run:()=>say('Bonne réussite dans ton entreprise !')}])}}
-function equipment(){if(!S.job)return say('Choisis un métier au bureau REDMAS.');let j=jobs[S.job];if(S.equipment.includes(S.job))return say('Tu possèdes déjà : '+j.equipment+'.');openModal('🧰 Achat d’équipement','Équipement professionnel : '+j.equipment+'. Prix : '+j.cost+' R$ virtuels.',[{label:'Acheter '+j.equipment,button:j.cost+' R$',run:()=>{if(S.money<j.cost)return say('Capital insuffisant. Continue tes missions et tes ventes.');S.money-=j.cost;S.equipment.push(S.job);addXP(20);say('Félicitations ! Tu as acquis '+j.equipment+'. Va dans la zone de travail.')}}])}
-$('interact').onclick=interact;$('business').onclick=()=>{if(!S.job)return chooseJob();let j=jobs[S.job];openModal('Mon métier : '+j.name,j.desc,[{label:'Acheter / voir mon équipement',button:'Ouvrir',run:equipment},{label:'Changer de métier',button:'Choisir',run:chooseJob}])};
-$('jobs').onclick=()=>openModal('📋 Mes commandes',S.job?`Métier : ${jobs[S.job].name}. Commandes terminées : ${S.completed}. Produits en stock : ${S.products}.`:'Aucun métier sélectionné.',[{label:'Voir mon métier',button:'Ouvrir',run:()=>S.job?equipment():chooseJob()}]);
-$('save').onclick=()=>{localStorage.setItem('redmasGameV3',JSON.stringify(S));say('Progression sauvegardée sur cet appareil.')};
+function equipment(){if(!S.job)return say('Choisis un métier au bureau REDMAS.');let j=jobs[S.job];if(S.equipment.includes(S.job))return say('Tu possèdes déjà : '+j.equipment+'.');openModal('🧰 Achat d’équipement','Équipement professionnel : '+j.equipment+'. Prix : '+j.cost+' R$ virtuels.',[{label:'Acheter '+j.equipment,button:j.cost+' R$',run:()=>{if(S.money<j.cost)return say('Capital insuffisant. Continue tes missions et tes ventes.');S.money-=j.cost;S.equipment.push(S.job);spawnFloat(S.x,S.y-35,'-'+j.cost+' R$','#ffb4a2');addXP(20);say('Félicitations ! Tu as acquis '+j.equipment+'. Va dans la zone de travail.')}}])}
+$('interact').onclick=interact;$('business').onclick=()=>{if(!S.job)return chooseJob();let j=jobs[S.job];openModal('Mon métier : '+j.name,j.desc+' '+marginLabel(j),[{label:'Acheter / voir mon équipement',button:'Ouvrir',run:equipment},{label:'Changer de métier',button:'Choisir',run:chooseJob}])};
+$('jobs').onclick=()=>openModal('📋 Mes commandes',S.job?`Métier : ${jobs[S.job].name}. Commandes terminées : ${S.completed}. Produits en stock : ${S.products}. CA cumulé : ${S.revenue} R$.`:'Aucun métier sélectionné.',[{label:'Voir mon métier',button:'Ouvrir',run:()=>S.job?equipment():chooseJob()}]);
+$('save').onclick=()=>{localStorage.setItem('redmasGameV4',JSON.stringify(S));say('Progression sauvegardée sur cet appareil.')};
+$('reset').onclick=()=>openModal('Réinitialiser la partie ?','Cette action effacera ta sauvegarde locale et remettra ton capital à 500 R$.',[{label:'Confirmer',button:'Réinitialiser',run:()=>{Object.assign(S,defaultState());localStorage.removeItem('redmasGameV4');say('Nouvelle partie démarrée.')}}]);
 $('close').onclick=()=>$('modal').classList.remove('open');
-const keys={ArrowUp:[0,-8],z:[0,-8],Z:[0,-8],ArrowDown:[0,8],s:[0,8],S:[0,8],ArrowLeft:[-8,0],q:[-8,0],Q:[-8,0],a:[-8,0],ArrowRight:[8,0],d:[8,0],D:[8,0]};
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}else if(keys[e.key]){e.preventDefault();S.x=Math.max(15,Math.min(885,S.x+keys[e.key][0]));S.y=Math.max(15,Math.min(585,S.y+keys[e.key][1]))}});
-document.querySelectorAll('[data-dir]').forEach(b=>{let d={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[b.dataset.dir];b.onclick=()=>{S.x=Math.max(15,Math.min(885,S.x+d[0]));S.y=Math.max(15,Math.min(585,S.y+d[1]))}});
-try{let old=JSON.parse(localStorage.getItem('redmasGameV3'));if(old&&Number.isFinite(old.money))Object.assign(S,old)}catch(e){}
+const keys={ArrowUp:[0,-8],z:[0,-8],Z:[0,-8],ArrowDown:[0,8],s:[0,8],S:[0,8],ArrowLeft:[-8,0],q:[-8,0],Q:[-8,0],a:[-8,0],A:[-8,0],ArrowRight:[8,0],d:[8,0],D:[8,0]};
+function stepMove(dx,dy){S.x=Math.max(15,Math.min(885,S.x+dx));S.y=Math.max(15,Math.min(585,S.y+dy))}
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();interact()}else if(keys[e.key]){e.preventDefault();stepMove(...keys[e.key])}});
+document.querySelectorAll('[data-dir]').forEach(b=>{let d={up:[0,-18],down:[0,18],left:[-18,0],right:[18,0]}[b.dataset.dir];b.onclick=()=>stepMove(...d)});
+try{let old=JSON.parse(localStorage.getItem('redmasGameV4')||localStorage.getItem('redmasGameV3'));if(old&&Number.isFinite(old.money))Object.assign(S,old)}catch(e){}
 ui();function loop(){draw();requestAnimationFrame(loop)}loop();
 })();
 </script></body></html>
