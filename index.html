@@ -1,209 +1,486 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>REDMAS GAME 3D</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REDMAS GAME 3D · Prototype 04</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc8df;font-family:Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;top:12px;left:12px;color:white;pointer-events:none}.brand{background:#102b50e8;border-left:5px solid #f28c00;padding:10px 14px;border-radius:8px}.brand b{display:block;font-size:20px;letter-spacing:2px}.brand small{color:#ffd08a;font-size:10px;letter-spacing:1px}#status{margin-top:7px;background:#071522cf;padding:8px;border-radius:6px;font-size:12px}
-#help{position:fixed;right:12px;top:12px;background:#071522cf;color:white;padding:10px;border-radius:8px;font-size:11px;line-height:1.5;max-width:165px}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc8df;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;color:white;pointer-events:none;z-index:3}
+.brand{background:#102b50e8;border-left:5px solid #f28c00;padding:10px 14px;border-radius:8px;box-shadow:0 4px 12px #0004}
+.brand b{display:block;font-size:20px;letter-spacing:2px}
+.brand small{color:#ffd08a;font-size:10px;letter-spacing:1px}
+#status{margin-top:7px;background:#071522cf;padding:8px 10px;border-radius:6px;font-size:12px}
+#minimapWrap{position:fixed;top:12px;right:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#minimap{width:110px;height:110px;border-radius:10px;border:2px solid #f28c00;background:#102b50cc;box-shadow:0 4px 12px #0005}
+#help{background:#071522cf;color:white;padding:9px;border-radius:8px;font-size:10.5px;line-height:1.45;max-width:155px;text-align:right}
 #controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;z-index:4;pointer-events:none}
-#pad{width:138px;height:138px;position:relative;pointer-events:auto}.base{position:absolute;inset:0;border-radius:50%;background:#102b50a8;border:2px solid #ffffff66}#stick{position:absolute;width:56px;height:56px;left:41px;top:41px;border-radius:50%;background:linear-gradient(#ffb13d,#e87900);border:2px solid white}
-#run{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid #fff9;background:linear-gradient(#f8a52d,#d66c00);color:white;font-weight:bold}
-#interact{display:none;position:fixed;left:50%;bottom:175px;transform:translateX(-50%);z-index:5;border:1px solid #fff9;border-radius:22px;padding:11px 18px;background:#102b50ee;color:white;font-weight:bold;box-shadow:0 4px 16px #0007}
-#message{display:none;position:fixed;left:50%;top:23%;transform:translateX(-50%);z-index:6;background:#102b50ee;color:white;padding:14px 18px;border-radius:10px;text-align:center;max-width:85%;border-left:4px solid #f28c00}
-#hint{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffc9;white-space:nowrap}
-#pad:after{content:'GAUCHE  ·  DROITE';position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:white;white-space:nowrap;text-shadow:0 1px 3px #000}
-#loading{position:fixed;inset:0;background:#101923;color:white;display:grid;place-items:center;text-align:center;z-index:9}#loading b{font-size:25px;color:#ffad32;letter-spacing:3px}
-</style></head><body>
-<div id="game"></div><div id="hud"><div class="brand"><b>REDMAS</b><small>GAME 3D · PROTOTYPE 03</small></div><div id="status">Préparation de la ville…</div></div>
-<div id="help">ORDINATEUR<br>WASD / flèches : bouger<br>Souris : tourner la caméra<br><br>ANDROID<br>Joystick : bouger<br>Bouton : courir</div>
-<div id="controls"><div id="pad"><div class="base"></div><div id="stick"></div></div><button id="run">COURIR</button></div>
-<button id="interact">ENTRER DANS REDMAS</button><div id="message"></div>
+#pad{width:138px;height:138px;position:relative;pointer-events:auto}
+.base{position:absolute;inset:0;border-radius:50%;background:#102b50a8;border:2px solid #ffffff66}
+#stick{position:absolute;width:56px;height:56px;left:41px;top:41px;border-radius:50%;background:linear-gradient(#ffb13d,#e87900);border:2px solid white}
+#run{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:2px solid #fff9;background:linear-gradient(#f8a52d,#d66c00);color:white;font-weight:bold;font-size:11px;box-shadow:0 4px 12px #0005}
+#interact{display:none;position:fixed;left:50%;bottom:175px;transform:translateX(-50%);z-index:5;border:2px solid #f28c00;border-radius:22px;padding:11px 20px;background:#102b50ee;color:white;font-weight:bold;box-shadow:0 4px 16px #0007;cursor:pointer}
+#message{display:none;position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:6;background:#102b50f2;color:white;padding:14px 18px;border-radius:10px;text-align:center;max-width:85%;border-left:4px solid #f28c00;box-shadow:0 6px 20px #0008;font-size:14px;line-height:1.4}
+#hint{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffc9;white-space:nowrap;text-shadow:0 1px 3px #000}
+#pad:after{content:'GAUCHE · DROITE';position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;color:white;white-space:nowrap;text-shadow:0 1px 3px #000}
+#loading{position:fixed;inset:0;background:#101923;color:white;display:grid;place-items:center;text-align:center;z-index:9}
+#loading b{font-size:25px;color:#ffad32;letter-spacing:3px}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="brand"><b>REDMAS</b><small>GAME 3D · PROTOTYPE 04</small></div>
+  <div id="status">Préparation de la ville…</div>
+</div>
+<div id="minimapWrap">
+  <canvas id="minimap" width="110" height="110"></canvas>
+  <div id="help"><b>PC :</b> WASD / Flèches<br>Souris : caméra · E : action<br><b>Mobile :</b> Joystick + Courir</div>
+</div>
+<div id="controls">
+  <div id="pad"><div class="base"></div><div id="stick"></div></div>
+  <button id="run">COURIR</button>
+</div>
+<button id="interact">ENTRER DANS REDMAS</button>
+<div id="message"></div>
 <div id="hint">Glisse le doigt à droite pour tourner la caméra · Univers fictif</div>
-<div id="loading"><div><b>REDMAS GAME 3D</b><p>Construction de la première ville…</p></div></div>
+<div id="loading"><div><b>REDMAS GAME 3D</b><p>Chargement du Prototype 04…</p></div></div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc8df);scene.fog=new THREE.Fog(0x9fc8df,75,220);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f6ff,0x526044,2));
-const sun=new THREE.DirectionalLight(0xffedcf,2);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.camera.near=5;sun.shadow.camera.far=220;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fc8df);
+scene.fog = new THREE.Fog(0x9fc8df, 75, 220);
+
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.querySelector('#game').appendChild(renderer.domElement);
+
+const hemiLight = new THREE.HemisphereLight(0xe8f6ff, 0x526044, 2);
+scene.add(hemiLight);
+
+const sun = new THREE.DirectionalLight(0xffedcf, 2);
+sun.position.set(-35, 65, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -80;
+sun.shadow.camera.right = 80;
+sun.shadow.camera.top = 80;
+sun.shadow.camera.bottom = -80;
+sun.shadow.camera.near = 5;
+sun.shadow.camera.far = 220;
 scene.add(sun);
 
-const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
-const obstacles=[]; // { type: 'box', minX, maxX, minZ, maxZ } ou { type: 'circle', x, z, r }
+const material = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.88 });
+const obstacles = [];
 
-function block(w,h,d,x,y,z,c,collidable=false){
-  let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));
-  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
-  if(collidable)obstacles.push({type:'box',minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+function block(w, h, d, x, y, z, c, collidable = false) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
+  if (collidable) {
+    obstacles.push({ type: 'box', minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+  }
   return m;
 }
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),material(0x637b58));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-block(22,.08,220,0,.04,0,0x343b42);block(220,.08,18,0,.05,0,0x343b42);
-block(3,.18,220,-12.5,.09,0,0xb8b4a8);block(3,.18,220,12.5,.09,0,0xb8b4a8);
-for(let z=-100;z<=100;z+=12)block(.22,.025,5,0,.1,z,0xe9d58a);
-const colors=[0xd7c1a0,0xc8d0d2,0xe0b78b,0xb7c6b0,0xd5d0c4,0xc9a9a0];let seed=8;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
-for(let side of [-1,1])for(let z=-82;z<=82;z+=24){
-  let x=side*(25+rnd()*10),w=10+rnd()*5,d=13+rnd()*5,h=8+rnd()*15,c=colors[Math.floor(rnd()*colors.length)];
-  block(w,h,d,x,h/2,z,c,true);block(w+.3,.35,d+.3,x,h+.15,z,0x55504a);
-  let fz=z<0?z+d/2+.05:z-d/2-.05;
-  for(let k=0;k<3;k++)block(1.2,1.4,.08,x-w/2+2+k*(w-4)/2,2.4,fz,0x527789);
-  block(1.5,2.4,.1,x,1.2,fz+(z<0?.06:-.06),0x594332);block(Math.min(w-1,6),.7,.15,x,4,fz,0xf28c00);
+
+// Sol & routes
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), material(0x637b58));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+block(22, 0.08, 220, 0, 0.04, 0, 0x343b42);
+block(220, 0.08, 18, 0, 0.05, 0, 0x343b42);
+block(3, 0.18, 220, -12.5, 0.09, 0, 0xb8b4a8);
+block(3, 0.18, 220, 12.5, 0.09, 0, 0xb8b4a8);
+for (let z = -100; z <= 100; z += 12) block(0.22, 0.025, 5, 0, 0.1, z, 0xe9d58a);
+
+// Lampadaires le long de l'avenue principale
+for (let z = -60; z <= 60; z += 30) {
+  for (const side of [-13.2, 13.2]) {
+    block(0.18, 5.2, 0.18, side, 2.6, z, 0x263238, false);
+    const armDir = side < 0 ? 1 : -1;
+    block(1.4, 0.14, 0.14, side + armDir * 0.65, 5.15, z, 0x263238, false);
+    const bulb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.16, 0.28),
+      new THREE.MeshBasicMaterial({ color: 0xffe4a1 })
+    );
+    bulb.position.set(side + armDir * 1.25, 5.05, z);
+    scene.add(bulb);
+    obstacles.push({ type: 'circle', x: side, z, r: 0.35 });
+  }
 }
-for(let i=0;i<28;i++){
-  let x=(rnd()>.5?1:-1)*(17+rnd()*8),z=-95+rnd()*190;
-  let t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2,7),material(0x60432d));t.position.set(x,1,z);scene.add(t);
-  let crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),material(0x3f7444));crown.position.set(x,2.8,z);scene.add(crown);
-  obstacles.push({type:'circle',x,z,r:.75});
+
+// Immeubles générés
+const colors = [0xd7c1a0, 0xc8d0d2, 0xe0b78b, 0xb7c6b0, 0xd5d0c4, 0xc9a9a0];
+let seed = 8;
+function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+
+for (const side of [-1, 1]) {
+  for (let z = -82; z <= 82; z += 24) {
+    // Laisse l'emplacement exact de la boutique REDMAS dégagé
+    if (side === -1 && Math.abs(z - 3) < 16) continue;
+    const x = side * (25 + rnd() * 10);
+    const w = 10 + rnd() * 5, d = 13 + rnd() * 5, h = 8 + rnd() * 15;
+    const c = colors[Math.floor(rnd() * colors.length)];
+    block(w, h, d, x, h / 2, z, c, true);
+    block(w + 0.3, 0.35, d + 0.3, x, h + 0.15, z, 0x55504a);
+    const fz = z < 0 ? z + d / 2 + 0.05 : z - d / 2 - 0.05;
+    for (let k = 0; k < 3; k++) block(1.2, 1.4, 0.08, x - w / 2 + 2 + k * (w - 4) / 2, 2.4, fz, 0x527789);
+    block(1.5, 2.4, 0.1, x, 1.2, fz + (z < 0 ? 0.06 : -0.06), 0x594332);
+    block(Math.min(w - 1, 6), 0.7, 0.15, x, 4, fz, 0xf28c00);
+  }
+}
+
+// Arbres avec collision
+for (let i = 0; i < 28; i++) {
+  const x = (rnd() > 0.5 ? 1 : -1) * (17 + rnd() * 8);
+  const z = -95 + rnd() * 190;
+  if (Math.hypot(x - (-29), z - (-3)) < 11) continue;
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2, 7), material(0x60432d));
+  t.position.set(x, 1, z); t.castShadow = true; scene.add(t);
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 7), material(0x3f7444));
+  crown.position.set(x, 2.8, z); crown.castShadow = true; scene.add(crown);
+  obstacles.push({ type: 'circle', x, z, r: 0.75 });
 }
 
 // Boutique REDMAS repérable dans la rue
-const shopX=-29, shopZ=3;
-block(13,8,11,shopX,4,shopZ,0xe4d7c3,true);
-block(13.5,.4,11.5,shopX,8.15,shopZ,0x343b42);
-block(8,1.05,.28,shopX,6.5,-2.62,0xf28c00);
-block(1.65,2.8,.15,shopX-3.4,1.4,-2.58,0x527789);
-block(1.65,2.8,.15,shopX+3.4,1.4,-2.58,0x527789);
-block(1.5,2.6,.18,shopX,1.3,-2.55,0x594332);
-const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
-const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#102b50';signCtx.fillRect(0,0,512,128);
-signCtx.fillStyle='#ffad32';signCtx.font='bold 66px Arial';signCtx.textAlign='center';signCtx.fillText('REDMAS',256,86);
-const signTex=new THREE.CanvasTexture(signCanvas);
-const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(7.7,1.9),new THREE.MeshBasicMaterial({map:signTex}));
-signMesh.position.set(shopX,6.5,-2.42);scene.add(signMesh);
+const shopX = -29, shopZ = 3;
+block(13, 8, 11, shopX, 4, shopZ, 0xe4d7c3, true);
+block(13.5, 0.4, 11.5, shopX, 8.15, shopZ, 0x102b50);
+block(8, 1.05, 0.28, shopX, 6.5, -2.62, 0xf28c00);
+block(1.65, 2.8, 0.15, shopX - 3.4, 1.4, -2.58, 0x527789);
+block(1.65, 2.8, 0.15, shopX + 3.4, 1.4, -2.58, 0x527789);
+block(1.5, 2.6, 0.18, shopX, 1.3, -2.55, 0x594332);
 
-// Intérieur simple de la boutique, chargé à part et activé à l'entrée
-const interior=new THREE.Group();scene.add(interior);interior.visible=false;
-function insideBox(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;interior.add(m);return m}
-insideBox(18,.25,15,180,-.15,0,0xb9a58b);
-insideBox(18,6,.3,180,3,7.4,0xe5d8c4);
-insideBox(.3,6,15,171,3,0,0xe5d8c4);insideBox(.3,6,15,189,3,0,0xe5d8c4);
-insideBox(18,6,.3,180,3,-7.4,0xe5d8c4);
-insideBox(7,1.2,1.2,180,1,-4.5,0x805536);
-insideBox(1.2,2.2,1.2,176.5,2.7,-5.7,0x527789);
-insideBox(1.2,2.2,1.2,183.5,2.7,-5.7,0x527789);
-insideBox(5,.25,2,180,3.5,1,0x102b50);
-insideBox(4,.2,.2,180,4,0,0xf28c00);
+const signCanvas = document.createElement('canvas');
+signCanvas.width = 512; signCanvas.height = 128;
+const signCtx = signCanvas.getContext('2d');
+signCtx.fillStyle = '#102b50'; signCtx.fillRect(0, 0, 512, 128);
+signCtx.fillStyle = '#ffad32'; signCtx.font = 'bold 66px Arial'; signCtx.textAlign = 'center';
+signCtx.fillText('REDMAS', 256, 86);
+const signMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(7.7, 1.9),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) })
+);
+signMesh.position.set(shopX, 6.5, -2.42);
+scene.add(signMesh);
 
-// Personnage amélioré : proportions plus humaines, visage, vêtements et membres articulés
-const player=new THREE.Group();scene.add(player);
-const skinMat=material(0x8b573c), shirtMat=material(0xf28c00), pantsMat=material(0x172c48), shoeMat=material(0x20252b), hairMat=material(0x17120f), whiteMat=material(0xf4eee2), darkMat=material(0x241b18);
-function meshPart(parent,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-const torso=new THREE.Group();torso.position.y=1.48;player.add(torso);
-meshPart(torso,new THREE.CapsuleGeometry(.37,.62,6,10),shirtMat,0,0,0);
-meshPart(torso,new THREE.BoxGeometry(.48,.12,.12),material(0xe47a00),0,-.22,.31);
-meshPart(player,new THREE.CylinderGeometry(.12,.14,.2,10),skinMat,0,2.05,0);
-const head=new THREE.Group();head.position.set(0,2.32,0);player.add(head);
-meshPart(head,new THREE.SphereGeometry(.285,18,14),skinMat,0,0,0);
-meshPart(head,new THREE.SphereGeometry(.292,18,10,0,Math.PI*2,0,Math.PI*.42),hairMat,0,.105,-.018);
-meshPart(head,new THREE.BoxGeometry(.12,.055,.035),hairMat,0,.23,.12);
-for(const ex of [-.095,.095]){
-  meshPart(head,new THREE.SphereGeometry(.028,8,8),whiteMat,ex,.025,.253);
-  meshPart(head,new THREE.SphereGeometry(.014,8,8),darkMat,ex,.025,.276);
+// Marqueur lumineux devant la porte de la boutique
+const marker = new THREE.Mesh(
+  new THREE.RingGeometry(1.1, 1.45, 28),
+  new THREE.MeshBasicMaterial({ color: 0xf28c00, side: THREE.DoubleSide })
+);
+marker.rotation.x = -Math.PI / 2;
+marker.position.set(shopX, 0.08, -4.5);
+scene.add(marker);
+
+// Intérieur amélioré de la boutique REDMAS
+const interior = new THREE.Group();
+scene.add(interior);
+interior.visible = false;
+function insideBox(w, h, d, x, y, z, c) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c));
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  interior.add(m);
+  return m;
 }
-meshPart(head,new THREE.BoxGeometry(.07,.018,.025),darkMat,0,-.075,.265);
-function limbPivot(x,y,materialColor,len){
- const pivot=new THREE.Group();pivot.position.set(x,y,0);player.add(pivot);
- meshPart(pivot,new THREE.CapsuleGeometry(.105,len/2,5,8),materialColor,0,-len/2,0);
- return pivot;
-}
-const leftArm=limbPivot(-.48,1.82,skinMat,.62), rightArm=limbPivot(.48,1.82,skinMat,.62);
-meshPart(torso,new THREE.BoxGeometry(.13,.48,.14),material(0xffa52b),-.24,-.02,.02);
-meshPart(torso,new THREE.BoxGeometry(.13,.48,.14),material(0xffa52b),.24,-.02,.02);
-function legPivot(x){
- const pivot=new THREE.Group();pivot.position.set(x,.88,0);player.add(pivot);
- meshPart(pivot,new THREE.CapsuleGeometry(.145,.58,5,8),pantsMat,0,-.34,0);
- meshPart(pivot,new THREE.BoxGeometry(.29,.16,.48),shoeMat,0,-.72,.11);
- meshPart(pivot,new THREE.BoxGeometry(.29,.035,.32),material(0x777777),0,-.79,.13);
- return pivot;
-}
-const ll=legPivot(-.19),rl=legPivot(.19);
-player.position.set(0,0,5);
+insideBox(18, 0.25, 15, 180, -0.15, 0, 0xb9a58b); // sol
+insideBox(18, 6, 0.3, 180, 3, 7.4, 0xe5d8c4);    // mur avant
+insideBox(0.3, 6, 15, 171, 3, 0, 0xe5d8c4);      // mur gauche
+insideBox(0.3, 6, 15, 189, 3, 0, 0xe5d8c4);      // mur droit
+insideBox(18, 6, 0.3, 180, 3, -7.4, 0xe5d8c4);   // mur fond
+insideBox(18.6, 0.25, 15.6, 180, 6.1, 0, 0xf4eee2); // plafond
+// Comptoir d'accueil
+insideBox(7, 1.15, 1.2, 180, 0.58, -3.8, 0x102b50);
+insideBox(7.2, 0.12, 1.4, 180, 1.2, -3.8, 0xf28c00);
+// Étagères & présentoirs d'équipements REDMAS
+insideBox(1.8, 2.2, 0.9, 174, 1.1, -6.2, 0x527789);
+insideBox(1.8, 2.2, 0.9, 186, 1.1, -6.2, 0x527789);
+// Congélateur & machine à coudre stylisés (vitrine équipements)
+insideBox(2.0, 1.1, 1.1, 173.2, 0.55, 1.5, 0xeef3f7);
+insideBox(1.2, 0.9, 0.8, 186.5, 0.45, 1.5, 0x3b4856);
+insideBox(0.9, 0.5, 0.35, 186.5, 1.15, 1.5, 0x102b50);
+// Lumière intérieure chaude
+const shopLight = new THREE.PointLight(0xfff1d6, 28, 24);
+shopLight.position.set(180, 5.2, 0);
+interior.add(shopLight);
+// Enseigne intérieure
+const inSign = new THREE.Mesh(
+  new THREE.PlaneGeometry(5.2, 1.3),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas) })
+);
+inSign.position.set(180, 4.1, -7.2);
+interior.add(inSign);
 
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let joy={x:0,y:0},drag=false,yaw=0,running=false;const pad=document.querySelector('#pad'),stick=document.querySelector('#stick');
-function joyMove(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy),max=42;if(l>max){dx*=max/l;dy*=max/l}joy={x:dx/max,y:dy/max};stick.style.transform=`translate(${dx}px,${dy}px)`}
-pad.addEventListener('pointerdown',e=>{drag=true;pad.setPointerCapture(e.pointerId);joyMove(e)});pad.addEventListener('pointermove',e=>{if(drag)joyMove(e)});function end(){drag=false;joy={x:0,y:0};stick.style.transform='translate(0,0)'}pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
-const run=document.querySelector('#run');run.addEventListener('pointerdown',e=>{e.preventDefault();running=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>run.addEventListener(ev,()=>running=false));
-let cameraDrag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){cameraDrag=true;lastX=e.clientX}});addEventListener('pointerup',()=>cameraDrag=false);addEventListener('pointercancel',()=>cameraDrag=false);addEventListener('pointermove',e=>{if(cameraDrag){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+// Conseiller REDMAS (PNJ derrière le comptoir)
+const npc = new THREE.Group();
+npc.position.set(180, 0, -5.2);
+interior.add(npc);
+function makePersonParts(root, shirtHex, pantsHex) {
+  const skinMat = material(0x8b573c), shirtMat = material(shirtHex), pantsMat = material(pantsHex);
+  const shoeMat = material(0x20252b), hairMat = material(0x17120f), whiteMat = material(0xf4eee2), darkMat = material(0x241b18);
+  function meshPart(parent, g, m, x, y, z) {
+    const o = new THREE.Mesh(g, m);
+    o.position.set(x, y, z);
+    o.castShadow = true; o.receiveShadow = true;
+    parent.add(o);
+    return o;
+  }
+  const torso = new THREE.Group(); torso.position.y = 1.48; root.add(torso);
+  meshPart(torso, new THREE.CapsuleGeometry(0.35, 0.58, 6, 10), shirtMat, 0, 0, 0);
+  meshPart(torso, new THREE.BoxGeometry(0.46, 0.11, 0.12), material(0x102b50), 0, -0.22, 0.30);
+  meshPart(root, new THREE.CylinderGeometry(0.11, 0.13, 0.2, 10), skinMat, 0, 2.02, 0);
+  const head = new THREE.Group(); head.position.set(0, 2.28, 0); root.add(head);
+  meshPart(head, new THREE.SphereGeometry(0.275, 18, 14), skinMat, 0, 0, 0);
+  meshPart(head, new THREE.SphereGeometry(0.282, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), hairMat, 0, 0.1, -0.016);
+  for (const ex of [-0.09, 0.09]) {
+    meshPart(head, new THREE.SphereGeometry(0.026, 8, 8), whiteMat, ex, 0.02, 0.245);
+    meshPart(head, new THREE.SphereGeometry(0.013, 8, 8), darkMat, ex, 0.02, 0.268);
+  }
+  meshPart(head, new THREE.BoxGeometry(0.07, 0.018, 0.025), darkMat, 0, -0.075, 0.258);
 
-let insideShop=false, noticeTimer=null;
-const interactBtn=document.querySelector('#interact'), messageBox=document.querySelector('#message');
-function showMessage(text){messageBox.textContent=text;messageBox.style.display='block';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>messageBox.style.display='none',2400)}
-function toggleShop(){
- if(!insideShop){insideShop=true;interior.visible=true;player.position.set(180,0,3);yaw=0;showMessage('Bienvenue chez REDMAS ! Explore la boutique.');}
- else{insideShop=false;interior.visible=false;player.position.set(shopX,0,-7);yaw=Math.PI;showMessage('Tu es de retour dans la ville REDMAS.');}
- interactBtn.textContent=insideShop?'SORTIR DE LA BOUTIQUE':'ENTRER DANS REDMAS';
+  function armPivot(x) {
+    const pivot = new THREE.Group(); pivot.position.set(x, 1.76, 0); root.add(pivot);
+    // Manche attachée au pivot du bras pour suivre sa rotation
+    meshPart(pivot, new THREE.BoxGeometry(0.22, 0.28, 0.22), shirtMat, 0, -0.1, 0);
+    meshPart(pivot, new THREE.CapsuleGeometry(0.09, 0.36, 5, 8), skinMat, 0, -0.34, 0);
+    return pivot;
+  }
+  function legPivot(x) {
+    const pivot = new THREE.Group(); pivot.position.set(x, 0.88, 0); root.add(pivot);
+    meshPart(pivot, new THREE.CapsuleGeometry(0.14, 0.56, 5, 8), pantsMat, 0, -0.34, 0);
+    meshPart(pivot, new THREE.BoxGeometry(0.28, 0.15, 0.46), shoeMat, 0, -0.72, 0.11);
+    return pivot;
+  }
+  return {
+    leftArm: armPivot(-0.46),
+    rightArm: armPivot(0.46),
+    ll: legPivot(-0.19),
+    rl: legPivot(0.19)
+  };
 }
-interactBtn.addEventListener('click',toggleShop);
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&interactBtn.style.display==='block')toggleShop()});
+makePersonParts(npc, 0x102b50, 0x222a33);
 
-function resolveTownCollisions(pos,radius=.45){
-  for(const o of obstacles){
-    if(o.type==='circle'){
-      let dx=pos.x-o.x,dz=pos.z-o.z,dist=Math.hypot(dx,dz),minD=radius+o.r;
-      if(dist<minD&&dist>.0001){pos.x=o.x+(dx/dist)*minD;pos.z=o.z+(dz/dist)*minD;}
-    }else if(o.type==='box'){
-      let cx=THREE.MathUtils.clamp(pos.x,o.minX,o.maxX);
-      let cz=THREE.MathUtils.clamp(pos.z,o.minZ,o.maxZ);
-      let dx=pos.x-cx,dz=pos.z-cz,d2=dx*dx+dz*dz;
-      if(d2<radius*radius){
-        let d=Math.sqrt(d2);
-        if(d>.0001){pos.x=cx+(dx/d)*radius;pos.z=cz+(dz/d)*radius;}
-        else{
-          let penX=Math.min(Math.abs(pos.x-o.minX),Math.abs(o.maxX-pos.x));
-          let penZ=Math.min(Math.abs(pos.z-o.minZ),Math.abs(o.maxZ-pos.z));
-          if(penX<penZ)pos.x=pos.x<(o.minX+o.maxX)/2?o.minX-radius:o.maxX+radius;
-          else pos.z=pos.z<(o.minZ+o.maxZ)/2?o.minZ-radius:o.maxZ+radius;
+// Joueur
+const player = new THREE.Group();
+scene.add(player);
+const rig = makePersonParts(player, 0xf28c00, 0x172c48);
+player.position.set(0, 0, 5);
+
+// Contrôles
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+let joy = { x: 0, y: 0 }, drag = false, yaw = 0, running = false;
+const pad = document.querySelector('#pad'), stick = document.querySelector('#stick');
+function joyMove(e) {
+  const r = pad.getBoundingClientRect();
+  let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+  const l = Math.hypot(dx, dy), max = 42;
+  if (l > max) { dx *= max / l; dy *= max / l; }
+  joy = { x: dx / max, y: dy / max };
+  stick.style.transform = `translate(${dx}px,${dy}px)`;
+}
+pad.addEventListener('pointerdown', e => { drag = true; pad.setPointerCapture(e.pointerId); joyMove(e); });
+pad.addEventListener('pointermove', e => { if (drag) joyMove(e); });
+function endJoy() { drag = false; joy = { x: 0, y: 0 }; stick.style.transform = 'translate(0,0)'; }
+pad.addEventListener('pointerup', endJoy);
+pad.addEventListener('pointercancel', endJoy);
+
+const runBtn = document.querySelector('#run');
+runBtn.addEventListener('pointerdown', e => { e.preventDefault(); running = true; });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => runBtn.addEventListener(ev, () => running = false));
+
+let cameraDrag = false, lastX = 0;
+renderer.domElement.addEventListener('pointerdown', e => { if (e.clientX > innerWidth * 0.38) { cameraDrag = true; lastX = e.clientX; } });
+addEventListener('pointerup', () => cameraDrag = false);
+addEventListener('pointercancel', () => cameraDrag = false);
+addEventListener('pointermove', e => { if (cameraDrag) { yaw -= (e.clientX - lastX) * 0.006; lastX = e.clientX; } });
+
+// Interactions (boutique & conseiller PNJ)
+let insideShop = false, noticeTimer = null, currentAction = null;
+const interactBtn = document.querySelector('#interact');
+const messageBox = document.querySelector('#message');
+function showMessage(text) {
+  messageBox.textContent = text;
+  messageBox.style.display = 'block';
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => messageBox.style.display = 'none', 3200);
+}
+
+function handleAction() {
+  if (currentAction === 'enter') {
+    insideShop = true; interior.visible = true;
+    player.position.set(180, 0, 3); yaw = 0;
+    showMessage('Bienvenue chez REDMAS ! Approche-toi du comptoir pour parler au conseiller.');
+  } else if (currentAction === 'npc') {
+    showMessage('Conseiller REDMAS : « Nous facilitons l’accès aux motos, machines à coudre, congélateurs et plus encore ! »');
+  } else if (currentAction === 'exit') {
+    insideShop = false; interior.visible = false;
+    player.position.set(shopX, 0, -7); yaw = Math.PI;
+    showMessage('Tu es de retour dans la ville REDMAS.');
+  }
+}
+interactBtn.addEventListener('click', handleAction);
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'e' && interactBtn.style.display === 'block') handleAction(); });
+
+function resolveTownCollisions(pos, radius = 0.48) {
+  for (const o of obstacles) {
+    if (o.type === 'circle') {
+      const dx = pos.x - o.x, dz = pos.z - o.z, dist = Math.hypot(dx, dz), minD = radius + o.r;
+      if (dist < minD && dist > 0.0001) {
+        pos.x = o.x + (dx / dist) * minD;
+        pos.z = o.z + (dz / dist) * minD;
+      }
+    } else if (o.type === 'box') {
+      const cx = THREE.MathUtils.clamp(pos.x, o.minX, o.maxX);
+      const cz = THREE.MathUtils.clamp(pos.z, o.minZ, o.maxZ);
+      const dx = pos.x - cx, dz = pos.z - cz, d2 = dx * dx + dz * dz;
+      if (d2 < radius * radius) {
+        const d = Math.sqrt(d2);
+        if (d > 0.0001) {
+          pos.x = cx + (dx / d) * radius;
+          pos.z = cz + (dz / d) * radius;
+        } else {
+          const penX = Math.min(Math.abs(pos.x - o.minX), Math.abs(o.maxX - pos.x));
+          const penZ = Math.min(Math.abs(pos.z - o.minZ), Math.abs(o.maxZ - pos.z));
+          if (penX < penZ) pos.x = pos.x < (o.minX + o.maxX) / 2 ? o.minX - radius : o.maxX + radius;
+          else pos.z = pos.z < (o.minZ + o.maxZ) / 2 ? o.minZ - radius : o.maxZ + radius;
         }
       }
     }
   }
 }
 
-const clock=new THREE.Clock();let t=0;
-function animate(){
-  requestAnimationFrame(animate);
-  let dt=Math.min(clock.getDelta(),.04);
-  let f=(keys.w||keys.arrowup?1:0)+(keys.s||keys.arrowdown?-1:0)-joy.y;
-  let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-  let moving=Math.abs(f)+Math.abs(s)>.08,speed=(running||keys.shift?8:4.4);
-  let fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=fw.multiplyScalar(f).add(rt.multiplyScalar(s));
-  if(move.length()>1)move.normalize();
-
-  if(moving){
-    player.position.addScaledVector(move,speed*dt);
-    player.rotation.y=Math.atan2(move.x,move.z);
-    t+=dt*(running?13:8);
-    ll.rotation.x=Math.sin(t)*.58;rl.rotation.x=-Math.sin(t)*.58;
-    leftArm.rotation.x=-Math.sin(t)*.42;rightArm.rotation.x=Math.sin(t)*.42;
-  }else{
-    ll.rotation.x*=.82;rl.rotation.x*=.82;leftArm.rotation.x*=.82;rightArm.rotation.x*=.82;
+// Minimap
+const miniCtx = document.querySelector('#minimap').getContext('2d');
+function drawMinimap() {
+  miniCtx.clearRect(0, 0, 110, 110);
+  miniCtx.fillStyle = '#0d2038';
+  miniCtx.fillRect(0, 0, 110, 110);
+  if (insideShop) {
+    miniCtx.strokeStyle = '#ffd08a';
+    miniCtx.strokeRect(18, 20, 74, 70);
+    miniCtx.fillStyle = '#f28c00';
+    miniCtx.fillRect(36, 32, 38, 10);
+    const px = 55 + ((player.position.x - 180) / 16) * 68;
+    const pz = 55 + (player.position.z / 13) * 64;
+    miniCtx.fillStyle = '#4ef5a3';
+    miniCtx.beginPath(); miniCtx.arc(px, pz, 4, 0, Math.PI * 2); miniCtx.fill();
+  } else {
+    // Routes
+    miniCtx.fillStyle = '#3b4a5e';
+    miniCtx.fillRect(49, 0, 12, 110);
+    miniCtx.fillRect(0, 49, 110, 12);
+    // Point boutique REDMAS
+    const sx = 55 + (shopX / 210) * 100;
+    const sz = 55 + (shopZ / 210) * 100;
+    miniCtx.fillStyle = '#f28c00';
+    miniCtx.beginPath(); miniCtx.arc(sx, sz, 5, 0, Math.PI * 2); miniCtx.fill();
+    // Joueur
+    const px = 55 + (player.position.x / 210) * 100;
+    const pz = 55 + (player.position.z / 210) * 100;
+    miniCtx.fillStyle = '#4ef5a3';
+    miniCtx.beginPath(); miniCtx.arc(px, pz, 3.8, 0, Math.PI * 2); miniCtx.fill();
   }
-
-  if(insideShop){
-    player.position.x=THREE.MathUtils.clamp(player.position.x,172.2,187.8);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-6.1,6.1);
-    let desired=new THREE.Vector3(player.position.x-Math.sin(yaw)*3.6,3.4,player.position.z-Math.cos(yaw)*3.6);
-    desired.x=THREE.MathUtils.clamp(desired.x,171.8,188.2);
-    desired.z=THREE.MathUtils.clamp(desired.z,-6.6,6.6);
-    camera.position.lerp(desired,1-Math.pow(.001,dt));
-  }else{
-    player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
-    resolveTownCollisions(player.position,.48);
-    let desired=new THREE.Vector3(player.position.x-Math.sin(yaw)*8,5.2,player.position.z-Math.cos(yaw)*8);
-    camera.position.lerp(desired,1-Math.pow(.001,dt));
-  }
-  camera.lookAt(player.position.x,1.7,player.position.z);
-
-  const nearShop=!insideShop&&Math.hypot(player.position.x-shopX,player.position.z-(-5))<7;
-  interactBtn.style.display=(nearShop||insideShop)?'block':'none';
-  if(insideShop)document.querySelector('#status').textContent='Boutique REDMAS · E pour sortir';
-  else if(nearShop)document.querySelector('#status').textContent='Boutique REDMAS à proximité · Appuie sur E';
-  else document.querySelector('#status').textContent=moving?'Déplacement dans la ville REDMAS':'Bienvenue dans la ville REDMAS';
-  renderer.render(scene,camera);
 }
-camera.position.set(0,6,13);animate();document.querySelector('#loading').style.display='none';
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+
+const clock = new THREE.Clock();
+let t = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.04);
+  marker.rotation.z += dt * 1.4;
+
+  const f = (keys.w || keys.arrowup ? 1 : 0) + (keys.s || keys.arrowdown ? -1 : 0) - joy.y;
+  const s = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+  const moving = Math.abs(f) + Math.abs(s) > 0.08;
+  const speed = (running || keys.shift ? 8.2 : 4.5);
+
+  const fw = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+  const rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const move = fw.multiplyScalar(f).add(rt.multiplyScalar(s));
+  if (move.length() > 1) move.normalize();
+
+  if (moving) {
+    player.position.addScaledVector(move, speed * dt);
+    player.rotation.y = Math.atan2(move.x, move.z);
+    t += dt * (running ? 13 : 8);
+    rig.ll.rotation.x = Math.sin(t) * 0.58;
+    rig.rl.rotation.x = -Math.sin(t) * 0.58;
+    rig.leftArm.rotation.x = -Math.sin(t) * 0.42;
+    rig.rightArm.rotation.x = Math.sin(t) * 0.42;
+  } else {
+    rig.ll.rotation.x *= 0.82; rig.rl.rotation.x *= 0.82;
+    rig.leftArm.rotation.x *= 0.82; rig.rightArm.rotation.x *= 0.82;
+  }
+
+  if (insideShop) {
+    player.position.x = THREE.MathUtils.clamp(player.position.x, 172.2, 187.8);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, -2.5, 6.2);
+    const desired = new THREE.Vector3(player.position.x - Math.sin(yaw) * 3.6, 3.3, player.position.z - Math.cos(yaw) * 3.6);
+    desired.x = THREE.MathUtils.clamp(desired.x, 171.8, 188.2);
+    desired.z = THREE.MathUtils.clamp(desired.z, -6.5, 6.6);
+    camera.position.lerp(desired, 1 - Math.pow(0.001, dt));
+  } else {
+    player.position.x = THREE.MathUtils.clamp(player.position.x, -105, 105);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, -105, 105);
+    resolveTownCollisions(player.position, 0.48);
+    const desired = new THREE.Vector3(player.position.x - Math.sin(yaw) * 8, 5.2, player.position.z - Math.cos(yaw) * 8);
+    camera.position.lerp(desired, 1 - Math.pow(0.001, dt));
+  }
+  camera.lookAt(player.position.x, 1.7, player.position.z);
+
+  const nearShop = !insideShop && Math.hypot(player.position.x - shopX, player.position.z - (-4.5)) < 7;
+  const nearNpc = insideShop && Math.hypot(player.position.x - 180, player.position.z - (-2.5)) < 3.5;
+
+  if (nearShop) {
+    currentAction = 'enter';
+    interactBtn.textContent = 'ENTRER DANS REDMAS';
+    interactBtn.style.display = 'block';
+    document.querySelector('#status').textContent = 'Boutique REDMAS à proximité · Appuie sur E';
+  } else if (nearNpc) {
+    currentAction = 'npc';
+    interactBtn.textContent = 'PARLER AU CONSEILLER';
+    interactBtn.style.display = 'block';
+    document.querySelector('#status').textContent = 'Comptoir REDMAS · E pour discuter';
+  } else if (insideShop) {
+    currentAction = 'exit';
+    interactBtn.textContent = 'SORTIR DE LA BOUTIQUE';
+    interactBtn.style.display = 'block';
+    document.querySelector('#status').textContent = 'Boutique REDMAS · E pour sortir';
+  } else {
+    currentAction = null;
+    interactBtn.style.display = 'none';
+    document.querySelector('#status').textContent = moving ? 'Déplacement dans la ville REDMAS' : 'Bienvenue dans la ville REDMAS';
+  }
+
+  drawMinimap();
+  renderer.render(scene, camera);
+}
+
+camera.position.set(0, 6, 13);
+animate();
+document.querySelector('#loading').style.display = 'none';
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
