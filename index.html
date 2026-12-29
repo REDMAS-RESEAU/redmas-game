@@ -70,11 +70,12 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.querySelector('#game').appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x526044, 2));
-const sun = new THREE.DirectionalLight(0xffedcf, 2);
+const sun = new THREE.DirectionalLight(0xffedcf, 2.1);
 sun.position.set(-35, 65, 25);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -83,11 +84,75 @@ sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
 sun.shadow.camera.near = 5; sun.shadow.camera.far = 220;
 scene.add(sun);
 
-const material = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.88 });
+// --- UPGRADES VISUELS (Textures procédurales + Ombres au sol) ---
+function createProceduralTexture(kind, repeatX = 1, repeatY = 1) {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 128;
+  const cx = cv.getContext('2d');
+
+  if (kind === 'tiles') {
+    cx.fillStyle = '#e7edf3';
+    cx.fillRect(0, 0, 128, 128);
+    cx.strokeStyle = 'rgba(16,43,80,0.14)';
+    cx.lineWidth = 2;
+    cx.strokeRect(1, 1, 62, 62); cx.strokeRect(65, 1, 62, 62);
+    cx.strokeRect(1, 65, 62, 62); cx.strokeRect(65, 65, 62, 62);
+  } else if (kind === 'asphalt') {
+    cx.fillStyle = '#343b42';
+    cx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 420; i++) {
+      const v = 42 + ((i * 37) % 34);
+      cx.fillStyle = `rgb(${v},${v + 4},${v + 8})`;
+      cx.fillRect((i * 19) % 128, (i * 53) % 128, 2, 2);
+    }
+  } else {
+    cx.fillStyle = '#d9cbb6';
+    cx.fillRect(0, 0, 128, 128);
+    cx.fillStyle = 'rgba(16,43,80,0.06)';
+    for (let y = 0; y < 128; y += 16) cx.fillRect(0, y, 128, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  return tex;
+}
+
+const wallTex = createProceduralTexture('wall', 2, 1);
+const roadTex = createProceduralTexture('asphalt', 4, 24);
+const tileTex = createProceduralTexture('tiles', 6, 5);
+
+const material = (c, tex = null) => new THREE.MeshStandardMaterial({
+  color: c,
+  map: tex,
+  roughness: 0.85,
+  metalness: 0.04
+});
+
+function createShadowBlob(radius = 0.65) {
+  const cv = document.createElement('canvas');
+  cv.width = 64; cv.height = 64;
+  const cx = cv.getContext('2d');
+  const g = cx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  g.addColorStop(0, 'rgba(10,24,42,0.52)');
+  g.addColorStop(1, 'rgba(10,24,42,0)');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2.2, radius * 2.2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.03;
+  return m;
+}
+
 const obstacles = [];
 
-function block(w, h, d, x, y, z, c, collidable = false) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c));
+function block(w, h, d, x, y, z, c, collidable = false, tex = null) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c, tex));
   m.position.set(x, y, z);
   m.castShadow = true; m.receiveShadow = true;
   scene.add(m);
@@ -101,8 +166,8 @@ function block(w, h, d, x, y, z, c, collidable = false) {
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), material(0x637b58));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-block(22, 0.08, 220, 0, 0.04, 0, 0x343b42);
-block(220, 0.08, 18, 0, 0.05, 0, 0x343b42);
+block(22, 0.08, 220, 0, 0.04, 0, 0xffffff, false, roadTex);
+block(220, 0.08, 18, 0, 0.05, 0, 0xffffff, false, roadTex);
 block(3, 0.18, 220, -12.5, 0.09, 0, 0xb8b4a8);
 block(3, 0.18, 220, 12.5, 0.09, 0, 0xb8b4a8);
 for (let z = -100; z <= 100; z += 12) block(0.22, 0.025, 5, 0, 0.1, z, 0xe9d58a);
@@ -131,7 +196,7 @@ for (const side of [-1, 1]) {
     const x = side * (25 + rnd() * 10);
     const w = 10 + rnd() * 5, d = 13 + rnd() * 5, h = 8 + rnd() * 15;
     const c = colors[Math.floor(rnd() * colors.length)];
-    block(w, h, d, x, h / 2, z, c, true);
+    block(w, h, d, x, h / 2, z, c, true, wallTex);
     block(w + 0.3, 0.35, d + 0.3, x, h + 0.15, z, 0x55504a);
     const fz = z < 0 ? z + d / 2 + 0.05 : z - d / 2 - 0.05;
     for (let k = 0; k < 3; k++) block(1.2, 1.4, 0.08, x - w / 2 + 2 + k * (w - 4) / 2, 2.4, fz, 0x527789);
@@ -186,6 +251,7 @@ vehicles.forEach(v => {
   body.position.y = 0.9; body.castShadow = true; g.add(body);
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 1.6), material(0xeef3f7));
   cabin.position.set(0, 1.8, 0.7); g.add(cabin);
+  g.add(createShadowBlob(1.7));
   g.position.set(v.laneX, 0, v.z);
   if (v.dir < 0) g.rotation.y = Math.PI;
   scene.add(g);
@@ -210,7 +276,7 @@ function makeSignTexture(bg, fg, line1, line2 = '') {
 
 // 1) Boutique REDMAS (gauche)
 const shopX = -29, shopZ = 3;
-block(13, 8, 11, shopX, 4, shopZ, 0xe4d7c3, true);
+block(13, 8, 11, shopX, 4, shopZ, 0xe4d7c3, true, wallTex);
 block(13.5, 0.4, 11.5, shopX, 8.15, shopZ, 0x102b50);
 block(8, 1.05, 0.28, shopX, 6.5, -2.62, 0xf28c00);
 block(1.65, 2.8, 0.15, shopX - 3.4, 1.4, -2.58, 0x527789);
@@ -224,7 +290,7 @@ marker.rotation.x = -Math.PI / 2; marker.position.set(shopX, 0.08, -4.5); scene.
 
 // 2) BUREAU DES PIÈCES (en face, à droite)
 const docX = 29, docZ = 3;
-block(14, 8, 11, docX, 4, docZ, 0xd9e3ec, true);
+block(14, 8, 11, docX, 4, docZ, 0xd9e3ec, true, wallTex);
 block(14.5, 0.4, 11.5, docX, 8.15, docZ, 0x1a56db);
 block(9.2, 1.05, 0.28, docX, 6.5, -2.62, 0x102b50);
 block(1.65, 2.8, 0.15, docX - 3.8, 1.4, -2.58, 0x527789);
@@ -262,21 +328,21 @@ function updateDossierUI() {
     return `<div class="doc-item ${done ? 'done' : ''}">${done ? '✅' : '⬜'} ${d.label}</div>`;
   }).join('');
   if (dossierSubmitted) document.querySelector('#matriculeBox').style.display = 'block';
+  if (typeof docBag !== 'undefined') docBag.visible = doneCount > 0;
 }
-updateDossierUI();
 
 // Intérieur Boutique REDMAS (x=180)
 const interior = new THREE.Group(); scene.add(interior); interior.visible = false;
-function addBox(group, w, h, d, x, y, z, c) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c));
+function addBox(group, w, h, d, x, y, z, c, tex = null) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(c, tex));
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
   group.add(m); return m;
 }
-addBox(interior, 18, 0.25, 15, 180, -0.15, 0, 0xb9a58b);
-addBox(interior, 18, 6, 0.3, 180, 3, 7.4, 0xe5d8c4);
-addBox(interior, 0.3, 6, 15, 171, 3, 0, 0xe5d8c4);
-addBox(interior, 0.3, 6, 15, 189, 3, 0, 0xe5d8c4);
-addBox(interior, 18, 6, 0.3, 180, 3, -7.4, 0xe5d8c4);
+addBox(interior, 18, 0.25, 15, 180, -0.15, 0, 0xffffff, tileTex);
+addBox(interior, 18, 6, 0.3, 180, 3, 7.4, 0xe5d8c4, wallTex);
+addBox(interior, 0.3, 6, 15, 171, 3, 0, 0xe5d8c4, wallTex);
+addBox(interior, 0.3, 6, 15, 189, 3, 0, 0xe5d8c4, wallTex);
+addBox(interior, 18, 6, 0.3, 180, 3, -7.4, 0xe5d8c4, wallTex);
 addBox(interior, 18.6, 0.25, 15.6, 180, 6.1, 0, 0xf4eee2);
 addBox(interior, 7, 1.15, 1.2, 180, 0.58, -3.8, 0x102b50);
 addBox(interior, 7.2, 0.12, 1.4, 180, 1.2, -3.8, 0xf28c00);
@@ -291,11 +357,11 @@ inSign.position.set(180, 4.1, -7.2); interior.add(inSign);
 
 // Intérieur BUREAU DES PIÈCES (x=-180)
 const docInterior = new THREE.Group(); scene.add(docInterior); docInterior.visible = false;
-addBox(docInterior, 24, 0.25, 18, -180, -0.15, 0, 0xc9d3dc);
-addBox(docInterior, 24, 6, 0.3, -180, 3, 8.9, 0xeef3f7);
-addBox(docInterior, 0.3, 6, 18, -192, 3, 0, 0xeef3f7);
-addBox(docInterior, 0.3, 6, 18, -168, 3, 0, 0xeef3f7);
-addBox(docInterior, 24, 6, 0.3, -180, 3, -8.9, 0xeef3f7);
+addBox(docInterior, 24, 0.25, 18, -180, -0.15, 0, 0xffffff, tileTex);
+addBox(docInterior, 24, 6, 0.3, -180, 3, 8.9, 0xeef3f7, wallTex);
+addBox(docInterior, 0.3, 6, 18, -192, 3, 0, 0xeef3f7, wallTex);
+addBox(docInterior, 0.3, 6, 18, -168, 3, 0, 0xeef3f7, wallTex);
+addBox(docInterior, 24, 6, 0.3, -180, 3, -8.9, 0xeef3f7, wallTex);
 addBox(docInterior, 24.6, 0.25, 18.6, -180, 6.1, 0, 0xf8fafc);
 const docLight = new THREE.PointLight(0xeef6ff, 34, 30); docLight.position.set(-180, 5.2, 0); docInterior.add(docLight);
 
@@ -321,16 +387,20 @@ docDefs.forEach(d => {
   docRings[d.key] = ring;
 });
 
-// Personnages
+// Personnages + détails + ombre portée
 function makePersonParts(root, shirtHex, pantsHex) {
   const skinMat = material(0x8b573c), shirtMat = material(shirtHex), pantsMat = material(pantsHex);
   const shoeMat = material(0x20252b), hairMat = material(0x17120f), whiteMat = material(0xf4eee2), darkMat = material(0x241b18);
   function meshPart(parent, g, m, x, y, z) {
     const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o;
   }
+  root.add(createShadowBlob(0.58));
+
   const torso = new THREE.Group(); torso.position.y = 1.48; root.add(torso);
   meshPart(torso, new THREE.CapsuleGeometry(0.35, 0.58, 6, 10), shirtMat, 0, 0, 0);
   meshPart(torso, new THREE.BoxGeometry(0.46, 0.11, 0.12), material(0x102b50), 0, -0.22, 0.30);
+  meshPart(torso, new THREE.BoxGeometry(0.16, 0.11, 0.04), material(0x38bdf8), 0.14, 0.14, 0.34);
+
   meshPart(root, new THREE.CylinderGeometry(0.11, 0.13, 0.2, 10), skinMat, 0, 2.02, 0);
   const head = new THREE.Group(); head.position.set(0, 2.28, 0); root.add(head);
   meshPart(head, new THREE.SphereGeometry(0.275, 18, 14), skinMat, 0, 0, 0);
@@ -340,6 +410,7 @@ function makePersonParts(root, shirtHex, pantsHex) {
     meshPart(head, new THREE.SphereGeometry(0.013, 8, 8), darkMat, ex, 0.02, 0.268);
   }
   meshPart(head, new THREE.BoxGeometry(0.07, 0.018, 0.025), darkMat, 0, -0.075, 0.258);
+
   function armPivot(x) {
     const pivot = new THREE.Group(); pivot.position.set(x, 1.76, 0); root.add(pivot);
     meshPart(pivot, new THREE.BoxGeometry(0.22, 0.28, 0.22), shirtMat, 0, -0.1, 0);
@@ -352,15 +423,20 @@ function makePersonParts(root, shirtHex, pantsHex) {
     meshPart(pivot, new THREE.BoxGeometry(0.28, 0.15, 0.46), shoeMat, 0, -0.72, 0.11);
     return pivot;
   }
-  return { leftArm: armPivot(-0.46), rightArm: armPivot(0.46), ll: legPivot(-0.19), rl: legPivot(0.19) };
+  return { torso, head, leftArm: armPivot(-0.46), rightArm: armPivot(0.46), ll: legPivot(-0.19), rl: legPivot(0.19) };
 }
 
 const npc = new THREE.Group(); npc.position.set(180, 0, -5.2); interior.add(npc);
-makePersonParts(npc, 0x102b50, 0x222a33);
+const npcRig = makePersonParts(npc, 0x102b50, 0x222a33);
 
 const player = new THREE.Group(); scene.add(player);
 const rig = makePersonParts(player, 0xf28c00, 0x172c48);
+const docBag = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.12), material(0xfffbeb));
+docBag.position.set(0.36, 1.24, 0.24);
+docBag.visible = false;
+player.add(docBag);
 player.position.set(0, 0, 5);
+updateDossierUI();
 
 // Contrôles
 const keys = {};
@@ -465,7 +541,6 @@ function resolveTownCollisions(pos, radius = 0.48) {
     }
   }
 }
-
 const miniCtx = document.querySelector('#minimap').getContext('2d');
 function drawMinimap() {
   miniCtx.clearRect(0, 0, 110, 110);
@@ -500,12 +575,14 @@ function drawMinimap() {
 }
 
 const clock = new THREE.Clock();
-let t = 0;
+let t = 0, idleT = 0;
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.04);
+  idleT += dt * 3;
   marker.rotation.z += dt * 1.4;
   docMarker.rotation.z -= dt * 1.4;
+  npcRig.torso.position.y = 1.48 + Math.sin(idleT) * 0.025;
 
   if (hitCooldown > 0) hitCooldown -= dt;
   vehicles.forEach(v => {
@@ -532,7 +609,6 @@ function animate() {
     const inMud = mudZones.some(mz => Math.hypot(player.position.x - mz.x, player.position.z - mz.z) < mz.r);
     if (inMud) speed *= 0.48;
   }
-
   const fw = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
   const rt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
   const move = fw.multiplyScalar(f).add(rt.multiplyScalar(s));
@@ -544,9 +620,11 @@ function animate() {
     t += dt * (running ? 13 : 8);
     rig.ll.rotation.x = Math.sin(t) * 0.58; rig.rl.rotation.x = -Math.sin(t) * 0.58;
     rig.leftArm.rotation.x = -Math.sin(t) * 0.42; rig.rightArm.rotation.x = Math.sin(t) * 0.42;
+    rig.torso.position.y = 1.48 + Math.abs(Math.sin(t)) * 0.04;
   } else {
     rig.ll.rotation.x *= 0.82; rig.rl.rotation.x *= 0.82;
     rig.leftArm.rotation.x *= 0.82; rig.rightArm.rotation.x *= 0.82;
+    rig.torso.position.y = 1.48 + Math.sin(idleT) * 0.025;
   }
 
   if (locationMode === 'shop') {
