@@ -60,7 +60,8 @@ canvas{display:block}
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
+import { createRedmasWorldPack } from './redmas-world-pack.js';
+  
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fc8df);
 scene.fog = new THREE.Fog(0x9fc8df, 75, 220);
@@ -437,7 +438,20 @@ docBag.visible = false;
 player.add(docBag);
 player.position.set(0, 0, 5);
 updateDossierUI();
-
+const worldPack = createRedmasWorldPack({
+  THREE,
+  scene,
+  player,
+  camera,
+  sun,
+  docsState,
+  getXp: () => xp,
+  setXp: v => { xp = v; },
+  getSubmitted: () => dossierSubmitted,
+  showMessage,
+  updateDossierUI
+});
+    
 // Contrôles
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
@@ -479,6 +493,7 @@ function showMessage(text) {
 }
 
 function handleAction() {
+    if (worldPack.tryAction(player.position, locationMode)) return;
   if (currentAction === 'enterShop') {
     locationMode = 'shop'; interior.visible = true; docInterior.visible = false;
     player.position.set(180, 0, 3); yaw = 0;
@@ -687,7 +702,13 @@ function animate() {
       document.querySelector('#status').textContent = 'Explore les 5 guichets pour récupérer tes pièces';
     }
   }
-
+  worldPack.update(dt, { locationMode, keys, joy, yaw });
+  const ctxAct = worldPack.getContextAction(player.position, locationMode);
+  if (!currentAction && ctxAct) {
+    interactBtn.textContent = ctxAct.label;
+    interactBtn.style.display = 'block';
+  }
+  
   drawMinimap();
   renderer.render(scene, camera);
 }
